@@ -1001,4 +1001,19 @@ textarea { min-height: 110px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .faq-item button::after { transition: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
 }
+.widget-band { padding: 28px 0 48px; background: #061824; color: #e7f4ff; }
+.widget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+.widget-card { background: #0c2c44; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.widget-card label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.widget-card select, .widget-card input, .chat-row input { min-height: 40px; border-radius: 8px; border: 0; padding: 0 10px; font: inherit; }
+.est-out { font-size: 1.25rem; font-weight: 700; }
+.fine { color: #9ec3d8; font-size: 0.85rem; }
+.chat-log { min-height: 140px; max-height: 220px; overflow: auto; background: #082033; border-radius: 12px; padding: 10px; }
+.chat-you { text-align: right; }
+.chat-row { display: flex; gap: 8px; }
+.chat-row input { flex: 1; }
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (max-width: 800px) { .widget-grid { grid-template-columns: 1fr; } }

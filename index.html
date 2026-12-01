@@ -15,42 +15,53 @@
 <body>
   <a class="skip-link" href="#projects">Skip to projects</a>
   <main class="wrap">
-    <header class="intro">
-      <p class="eyebrow">lukediepenhorst.github.io</p>
+    <header class="hero">
+      <p class="eyebrow">Student portfolio · AI, kept honest</p>
       <h1>Luke Diepenhorst</h1>
-      <p class="sub">Projects</p>
-      <p class="lede">A static site for a 3D tower, two small adventures, and two fictional business demos. Nothing here is a real company.</p>
+      <p class="lede">I am a student building small sites and interactive worlds. I like the AI side of product design, and I say so plainly: I am not an agency with clients, and nothing on this site calls a paid AI API. The demos are fictional. The tower, the house, and the two games are things you can walk around.</p>
+      <p class="hero-actions"><a class="cta" href="#projects">See the projects</a></p>
     </header>
+    <blockquote class="quote reveal">
+      <p>Sample note, not a client quote: Luke would rather show a working page than promise a feature he has not built.</p>
+      <footer>Sample testimonial</footer>
+    </blockquote>
     <section class="cards" id="projects" aria-label="Projects">
-      <a class="card card-hq" href="./bot-hq/">
+      <a class="card card-hq reveal" href="./bot-hq/">
         <span class="thumb thumb-hq" aria-hidden="true"></span>
         <span class="tag">Interactive</span>
         <h2>Luke's Bot HQ</h2>
         <p>Diepenhorst Tower. Ride the elevator from the lobby to the penthouse. Nine bots, sample statuses you can edit by hand.</p>
         <span class="go">Open the tower</span>
       </a>
-      <a class="card card-sky" href="./sky-islands/">
+      <a class="card card-sky reveal" href="./sky-islands/">
         <span class="thumb thumb-sky" aria-hidden="true"></span>
         <span class="tag">Adventure</span>
         <h2>Sky Islands</h2>
         <p>Fly a small glider between floating islands, collect crystals, and pass through rings.</p>
         <span class="go">Take off</span>
       </a>
-      <a class="card card-sea" href="./deep-sea-dive/">
+      <a class="card card-home reveal" href="./dream-home/">
+        <span class="thumb thumb-home" aria-hidden="true"></span>
+        <span class="tag">Interactive</span>
+        <h2>Dream Home</h2>
+        <p>Walk a modern house: living room, kitchen, theater, gym, pool, and a garage of simple supercars.</p>
+        <span class="go">Tour the house</span>
+      </a>
+      <a class="card card-sea reveal" href="./deep-sea-dive/">
         <span class="thumb thumb-sea" aria-hidden="true"></span>
         <span class="tag">Adventure</span>
         <h2>Deep Sea Dive</h2>
         <p>Pilot a mini submarine down a trench. The water gets darker the deeper you go.</p>
         <span class="go">Dive</span>
       </a>
-      <a class="card card-lawn" href="./tulip-city-lawn-care/">
+      <a class="card card-lawn reveal" href="./tulip-city-lawn-care/">
         <span class="thumb thumb-lawn" aria-hidden="true"></span>
         <span class="tag">Demo · Fictional business</span>
         <h2>Tulip City Lawn Care</h2>
         <p>A sample lawn-care site set in Holland, Michigan. Not a real company, and no lawn care is being offered.</p>
         <span class="go">View demo</span>
       </a>
-      <a class="card card-tailgate" href="./honolulu-blue-tailgate/">
+      <a class="card card-tailgate reveal" href="./honolulu-blue-tailgate/">
         <span class="thumb thumb-tail" aria-hidden="true"></span>
         <span class="tag">Demo · Fictional business</span>
         <h2>Honolulu Blue Tailgate Co.</h2>
@@ -59,8 +70,21 @@
       </a>
     </section>
     <footer>
-      <p>Static files on GitHub Pages. No build step.</p>
+      <p>Static files on GitHub Pages. No build step, no paid API, no keys.</p>
     </footer>
   </main>
+  <script>
+    (function () {
+      var nodes = document.querySelectorAll(".reveal");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+        nodes.forEach(function (node) { node.classList.add("in"); });
+        return;
+      }
+      var watcher = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) entry.target.classList.add("in"); });
+      }, { threshold: 0.18 });
+      nodes.forEach(function (node) { watcher.observe(node); });
+    })();
+  </script>
 </body>
 </html>
