@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { buildOffice } from "./office.js";
 import { buildExtraFloors } from "./floors.js";
+import { buildCity } from "./city.js";
 import { createCrew } from "./actors.js";
 import { createStaff } from "./staff.js";
 import { createCeo } from "./ceo.js";
@@ -177,6 +178,12 @@ function startScene(botInfos) {
   });
   const crew = createCrew(scene, office, botInfos, { reduceMotion: reduce });
   const extra = buildExtraFloors(scene);
+  const city = buildCity(scene);
+  if (extra.setCalm) extra.setCalm(reduce);
+  const outsidePieces = [];
+  scene.traverse((obj) => {
+    if (obj.name === "outside-sign") outsidePieces.push(obj);
+  });
   const audio = createAudio();
   if (envMap) {
     office.gloss.material.envMap = envMap;
@@ -334,6 +341,7 @@ function startScene(botInfos) {
     renderer.toneMappingExposure = 1.05 - k * 0.13;
     office.setNight(k);
     extra.setNight(k);
+    city.setNight(k);
     if (timeButton) {
       const labels = { auto: "Auto", day: "Day", night: "Night" };
       timeButton.textContent = labels[timeMode];
@@ -726,7 +734,7 @@ function startScene(botInfos) {
   }
 
   let ride = null;
-  let pendingFloor = 0;
+  let pendingFloor = null;
   function commitFloor(next) {
     floorId = next;
     office.interior.visible = next === 42;
@@ -735,10 +743,10 @@ function startScene(botInfos) {
     if (crew.setActiveFloor) crew.setActiveFloor(next, floor ? floor.stations : null);
     else crew.setVisible(next === 42);
     staff.show(next);
-    if (ceoOn) ceo.place(-1.2, next === 44 ? 2.2 : next === 0 ? 4.5 : 10.4);
+    if (ceoOn) ceo.place(0.2, next === 44 ? 1.2 : next === 0 ? 4.6 : 5.6);
     if (walkOn) {
-      walker.x = -1.2;
-      walker.z = next === 44 ? 2.2 : next === 0 ? 4.5 : 10.4;
+      walker.x = 0.2;
+      walker.z = next === 44 ? 1.2 : next === 0 ? 4.6 : 5.6;
     }
     document.querySelectorAll("#floor-switch button").forEach((button) => {
       button.setAttribute("aria-pressed", Number(button.dataset.floor) === next ? "true" : "false");
@@ -772,29 +780,45 @@ function startScene(botInfos) {
       fromT: controls.target.clone(),
     };
   }
+  function placeWalkerCamera() {
+    const cp = Math.cos(walker.pitch);
+    camera.position.set(walker.x, 1.62, walker.z);
+    controls.target.set(
+      walker.x + Math.sin(walker.yaw) * cp,
+      1.62 + Math.sin(walker.pitch),
+      walker.z + Math.cos(walker.yaw) * cp
+    );
+    camera.lookAt(controls.target);
+  }
   function stepRide(dt) {
     if (!ride) return;
     ride.t += dt;
     const k = Math.min(1, ride.t / 1.15);
-    const dip = Math.sin(k * Math.PI);
-    camera.position.copy(ride.from);
-    camera.position.y = Math.max(2.2, ride.from.y - dip * Math.min(8, ride.from.y * 0.45));
-    controls.target.copy(ride.fromT);
-    camera.lookAt(controls.target);
     if (k >= 0.45 && !ride.swapped) {
       ride.swapped = true;
       commitFloor(ride.next);
+    }
+    if (walkOn) {
+      placeWalkerCamera();
+    } else if (!ceoOn) {
+      const dip = Math.sin(k * Math.PI);
+      camera.position.copy(ride.from);
+      if (ride.from.y > 12) camera.position.y = Math.max(14.5, ride.from.y - dip * 2.2);
+      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -16, 30);
+      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -16, 36);
+      controls.target.copy(ride.fromT);
+      camera.lookAt(controls.target);
     }
     if (k >= 1) {
       ride = null;
       floorBusy = false;
       window.setTimeout(() => { if (floorCard) floorCard.hidden = true; }, 280);
-      if (pendingFloor && pendingFloor !== floorId) {
+      if (pendingFloor !== null && pendingFloor !== floorId) {
         const queued = pendingFloor;
-        pendingFloor = 0;
+        pendingFloor = null;
         setFloor(queued);
       }
-      if (!ceoOn && !bird) {
+      if (!ceoOn && !bird && !walkOn) {
         const home = homeView();
         tween = {
           t: 0,
@@ -869,6 +893,7 @@ function startScene(botInfos) {
     if (intro) endIntro(false);
     if (tour || tourArm) stopTour();
     if (bird) setBird(false);
+    tween = null;
     stopFollow();
     ceoOn = true;
     controls.enabled = false;
@@ -959,6 +984,7 @@ function startScene(botInfos) {
       quality = qualityLock === "low" ? "low" : "high";
       office.setQuality(quality);
       extra.setQuality(quality);
+      city.setQuality(quality);
       sun.castShadow = quality === "high";
       renderer.shadowMap.enabled = quality === "high";
       resize();
@@ -985,6 +1011,7 @@ function startScene(botInfos) {
     if (tour || tourArm) stopTour();
     if (ceoOn) stopCeo(true);
     if (bird) setBird(false);
+    tween = null;
     walkOn = true;
     controls.enabled = false;
     if (joystick) joystick.hidden = false;
@@ -1109,6 +1136,7 @@ function startScene(botInfos) {
         quality = "low";
         office.setQuality("low");
         extra.setQuality("low");
+        city.setQuality("low");
         staff.setQuality("low");
         sun.castShadow = false;
         renderer.shadowMap.enabled = false;
@@ -1118,6 +1146,7 @@ function startScene(botInfos) {
         quality = "high";
         office.setQuality("high");
         extra.setQuality("high");
+        city.setQuality("high");
         staff.setQuality("high");
         sun.castShadow = true;
         renderer.shadowMap.enabled = true;
@@ -1127,6 +1156,7 @@ function startScene(botInfos) {
     }
     office.update(t);
     extra.update(t);
+    city.update(t);
     crew.update(dt, t);
     staff.update(t);
     audio.update(dt);
@@ -1141,10 +1171,14 @@ function startScene(botInfos) {
       if (fromBots.cheer || fromStaff.cheer) burstConfetti();
       stepConfetti(dt);
       camGoal.set(
-        ceo.state.x - Math.sin(ceo.state.yaw) * 5.6,
-        4.6,
-        ceo.state.z - Math.cos(ceo.state.yaw) * 5.6
+        ceo.state.x - Math.sin(ceo.state.yaw) * 3.6,
+        3.4,
+        ceo.state.z - Math.cos(ceo.state.yaw) * 3.6
       );
+      camGoal.x = THREE.MathUtils.clamp(camGoal.x, -8.6, 8.6);
+      // Stay north of the south wall. A pull-back past z 7.8 looks straight into that wall.
+      camGoal.z = THREE.MathUtils.clamp(camGoal.z, -6.4, 6.8);
+      camGoal.y = Math.max(1.8, camGoal.y);
       lookGoal.set(ceo.state.x, 1.05, ceo.state.z);
       camera.position.lerp(camGoal, 0.18);
       controls.target.lerp(lookGoal, 0.22);
@@ -1242,7 +1276,7 @@ function startScene(botInfos) {
       }
     }
 
-    if (!tween && !intro && !tour && !ceoOn && !bird) controls.update();
+    if (!tween && !intro && !tour && !ceoOn && !bird && !ride) controls.update();
     // The opening shot and the tour look outside the orbit box.
     if (!intro && !tour && !ceoOn && !bird) clampTarget();
 
@@ -1259,6 +1293,10 @@ function startScene(botInfos) {
     }
 
     updateLabels(t);
+    const eyeInside = camera.position.y < 8 && camera.position.y > -1
+      && Math.abs(camera.position.x) < 11
+      && camera.position.z < 14.2 && camera.position.z > -9;
+    outsidePieces.forEach((mesh) => { mesh.visible = !eyeInside; });
     renderer.render(scene, camera);
     labelRenderer.render(scene, camera);
 

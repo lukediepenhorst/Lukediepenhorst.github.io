@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Dream Home</title>
+  <meta name="description" content="Walk through a fictional modern house. Built by Luke Diepenhorst.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="home.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="view"></div>
+  <header>
+    <a href="../">Projects</a>
+    <strong>Dream Home</strong>
+    <button type="button" id="menu-btn">Rooms</button>
+    <div id="rooms" hidden></div>
+    <button type="button" id="night">Night</button>
+    <button type="button" id="mute" aria-pressed="true">Sound off</button>
+  </header>
+  <div id="help" class="panel">
+    <h1>Dream Home</h1>
+    <p id="help-copy"></p>
+    <button type="button" id="go">Walk in</button>
+  </div>
+  <div id="stick" hidden><div id="knob"></div></div>
+  <footer>Built by Luke Diepenhorst</footer>
+  <script type="module" src="home.js"></script>
+</body>
+</html>

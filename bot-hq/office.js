@@ -1474,6 +1474,7 @@ export function buildOffice(scene, bots, options) {
   // The floor sits on top of its own shaft, so the slab reads as a high floor
   // rather than a building standing on the ground.
   const shaft = new THREE.Mesh(new THREE.BoxGeometry(14, 36, 18), towerMat);
+  shaft.name = "outside-sign";
   shaft.position.set(0, -18, 1.2);
   shaft.raycast = function () {};
   scene.add(shaft);
@@ -1565,6 +1566,7 @@ export function buildOffice(scene, bots, options) {
     new THREE.PlaneGeometry(4.6, 0.7),
     new THREE.MeshBasicMaterial({ map: ownedTex, side: THREE.DoubleSide })
   );
+  ownedSign.name = "outside-sign";
   ownedSign.position.set(0.05, 2.55, LZ + 0.4);
   ownedSign.raycast = function () {};
   scene.add(ownedSign);
@@ -1574,6 +1576,7 @@ export function buildOffice(scene, bots, options) {
     new THREE.PlaneGeometry(8.2, 2.05),
     new THREE.MeshBasicMaterial({ map: exteriorTex, side: THREE.DoubleSide })
   );
+  exteriorSign.name = "outside-sign";
   exteriorSign.position.set(0.05, 4.05, LZ + 0.36);
   exteriorSign.raycast = function () {};
   scene.add(exteriorSign);

@@ -11,6 +11,7 @@ import { BRAND } from "./brand.js";
 */
 
 const BOT_R = 0.18;
+let calmMotion = false;
 
 function paint(geo, color) {
   const c = new THREE.Color(color);
@@ -34,6 +35,13 @@ function box(list, color, w, h, d, x, y, z) {
 
 function cyl(list, color, rTop, rBot, h, x, y, z, seg) {
   const g = new THREE.CylinderGeometry(rTop, rBot, h, seg || 8);
+  g.translate(x, y, z);
+  paint(g, color);
+  list.push(g);
+}
+
+function sphere(list, color, r, x, y, z) {
+  const g = new THREE.SphereGeometry(r, 8, 6);
   g.translate(x, y, z);
   paint(g, color);
   list.push(g);
@@ -189,6 +197,9 @@ function buildKind(kind) {
 
   let live = null;
   let arm = null;
+  let crowd = null;
+  let crowdHead = null;
+  let drone = null;
   const blink = [];
 
   let door = null;
@@ -335,14 +346,230 @@ function buildKind(kind) {
     box(glow, "#ffb15a", 1.8, 0.04, 0.02, -6.4, 1.9, -7.7);
   }
 
-  // Shared richness so every floor reads as furnished from above.
-  [-8.2, -6.4, 6.8, 8.1].forEach((x, i) => {
-    box(lit, "#2f6f4e", 0.32, 0.4 + (i % 2) * 0.15, 0.32, x, 0.28, -5.5 + (i % 3));
-  });
-  box(lit, "#5c3b2a", 18, 0.06, 0.08, 0, 0.08, -7.6);
-  box(lit, "#5c3b2a", 0.08, 0.06, 16, -9.7, 0.08, 2);
-  box(glow, accent, 10, 0.025, 0.025, 2, 2.32, 4);
-  box(lit, "#e7d3b4", 2.2, 0.02, 1.4, -3, 0.07, 5.5);
+  if (lobby) furnishLobby();
+  else if (sales) furnishSales();
+  else if (lab) furnishLab();
+  else furnishPent();
+
+  function chairAt(x, z, seat, back) {
+    box(lit, seat, 0.46, 0.08, 0.46, x, 0.42, z);
+    box(lit, back, 0.46, 0.42, 0.08, x, 0.68, z + 0.2);
+    box(lit, "#2c313a", 0.06, 0.36, 0.06, x - 0.16, 0.18, z - 0.16);
+    box(lit, "#2c313a", 0.06, 0.36, 0.06, x + 0.16, 0.18, z + 0.16);
+  }
+  function plantAt(x, z, scale) {
+    const s = scale || 1;
+    cyl(lit, "#6b4a32", 0.16 * s, 0.14 * s, 0.28 * s, x, 0.16 * s, z, 8);
+    sphere(lit, "#2f6f4e", 0.28 * s, x, 0.42 * s, z);
+    sphere(lit, "#3d8a52", 0.2 * s, x + 0.12 * s, 0.5 * s, z);
+  }
+  function books(x, z, shelves) {
+    box(lit, "#5c3b2a", 1.5, 1.7, 0.28, x, 0.9, z);
+    block(x - 0.8, z - 0.2, x + 0.8, z + 0.2);
+    for (let shelf = 0; shelf < shelves; shelf += 1) {
+      const y = 0.28 + shelf * 0.32;
+      for (let b = 0; b < 8; b += 1) {
+        const hue = b % 3 === 0 ? "#8d3a32" : b % 3 === 1 ? "#1d3557" : "#c4a574";
+        box(lit, hue, 0.08, 0.22, 0.16, x - 0.58 + b * 0.16, y, z + 0.02);
+      }
+    }
+  }
+  function furnishLobby() {
+    for (let x = -8.2; x <= 8.2; x += 1.15) {
+      for (let z = -6.4; z <= 10.4; z += 1.15) {
+        box(lit, ((Math.round(x + z) & 1) === 0) ? "#f4efe6" : "#d9d0c2", 1.05, 0.025, 1.05, x, 0.07, z);
+      }
+    }
+    [-6.2, -2.1, 2.2, 6.3].forEach((x) => {
+      cyl(lit, "#f7f3ea", 0.22, 0.28, 4.6, x, 2.3, -1.2, 10);
+      cyl(lit, "#e7d3b4", 0.36, 0.36, 0.12, x, 4.55, -1.2, 10);
+      box(glow, "#ffb15a", 0.5, 0.04, 0.5, x, 3.4, -1.2);
+    });
+    box(lit, "#f7f3ea", 14, 0.1, 2.4, -0.4, 2.7, -6.5);
+    box(lit, "#c4a574", 14, 0.08, 0.08, -0.4, 2.85, -5.25);
+    [-4.4, -1.5, 1.6].forEach((x) => {
+      box(lit, "#2a241c", 1.05, 2.15, 0.08, x, 1.15, -7.68);
+      box(glow, "#fff1c9", 0.08, 1.7, 0.02, x, 1.15, -7.62);
+    });
+    [-2.2, 2.2].forEach((x) => {
+      box(lit, "#1c2430", 0.12, 1.05, 0.7, x, 0.58, 9.7);
+      box(glow, "#7ee0ff", 0.04, 0.4, 0.04, x, 0.7, 10.05);
+      block(x - 0.3, 9.3, x + 0.3, 10.1);
+    });
+    [[-5.2, 2.4], [-5.2, 4.4], [4.4, 2.6], [4.4, 4.6], [1.2, 3.4], [-1.4, 3.6]].forEach((p) => {
+      chairAt(p[0], p[1], "#1d3557", "#16304f");
+      block(p[0] - 0.3, p[1] - 0.3, p[0] + 0.3, p[1] + 0.3);
+    });
+    [[-5.2, 3.4], [4.4, 3.6]].forEach((p) => {
+      cyl(lit, "#e7d3b4", 0.42, 0.42, 0.08, p[0], 0.4, p[1], 10);
+      block(p[0] - 0.45, p[1] - 0.45, p[0] + 0.45, p[1] + 0.45);
+    });
+    for (let i = 0; i < 6; i += 1) cyl(lit, "#1c1612", 0.16, 0.14, 0.62, 5.4 + (i % 3) * 0.7, 0.36, 5.5 + Math.floor(i / 3) * 0.7, 8);
+    box(lit, "#f7f3ea", 1.6, 0.9, 0.5, 6.4, 0.5, 4.6);
+    box(glow, "#ffb15a", 0.4, 0.3, 0.08, 6.4, 1.05, 4.9);
+    for (let i = 0; i < 5; i += 1) {
+      box(lit, i % 2 ? "#1d3557" : "#c4554a", 1.3, 0.9, 0.06, -9.85, 1.3, -4 + i * 1.6);
+      box(glow, "#fff1c9", 1.05, 0.7, 0.02, -9.8, 1.3, -4 + i * 1.6);
+    }
+    [[-8.4, -2], [-8.2, 8.2], [8.2, -2.4], [8.4, 8.4], [-3.2, 8.6], [3.4, -5.4], [0.2, 5.2], [-6.4, 6.2]].forEach((p, i) => {
+      plantAt(p[0], p[1], i % 2 ? 1.15 : 0.85);
+    });
+    box(glow, "#ffb15a", 12, 0.04, 0.04, 0, 4.3, 2);
+    const body = new THREE.InstancedMesh(new THREE.BoxGeometry(0.32, 0.7, 0.2), new THREE.MeshLambertMaterial({ color: 0x243044 }), 8);
+    const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshLambertMaterial({ color: 0xe6c2a6 }), 8);
+    body.raycast = function () {};
+    head.raycast = function () {};
+    group.add(body, head);
+    crowd = body;
+    crowdHead = head;
+  }
+  function furnishSales() {
+    for (let c = 0; c < 8; c += 1) {
+      for (let r = 0; r < 5; r += 1) {
+        const x = -6.6 + c * 1.7;
+        const z = -4.6 + r * 1.7;
+        if (x > 5.2 && z < -1.2) continue;
+        box(lit, "#1c2836", 1.2, 0.06, 0.62, x, 0.74, z);
+        box(lit, "#10161e", 0.46, 0.32, 0.04, x - 0.24, 1.05, z - 0.24);
+        box(lit, "#10161e", 0.46, 0.32, 0.04, x + 0.24, 1.05, z - 0.24);
+        box(glow, accent, 0.38, 0.24, 0.02, x - 0.24, 1.05, z - 0.2);
+        box(glow, accent, 0.38, 0.24, 0.02, x + 0.24, 1.05, z - 0.2);
+        box(lit, "#2c313a", 0.4, 0.08, 0.4, x, 0.42, z + 0.55);
+        box(lit, "#16304f", 0.38, 0.28, 0.06, x, 0.66, z + 0.72);
+        box(lit, "#10161e", 0.16, 0.06, 0.1, x, 0.84, z + 0.78);
+        block(x - 0.65, z - 0.36, x + 0.65, z + 0.36);
+      }
+    }
+    for (let r = 0; r < 5; r += 1) box(lit, "#c5d0dc", 11.5, 0.55, 0.05, -1.2, 0.4, -5.05 + r * 1.7);
+    [6.4, 7.7, 9].forEach((x) => {
+      box(lit, "#1c2430", 0.08, 2.1, 0.9, x, 1.1, 9.4);
+      box(lit, "#10161e", 0.7, 0.9, 0.7, x, 0.5, 9.4);
+      box(glow, accent, 0.4, 0.3, 0.02, x, 1.15, 8.95);
+      block(x - 0.45, 8.9, x + 0.45, 9.9);
+    });
+    box(lit, "#f4efe6", 2.4, 0.9, 0.6, -7.6, 0.5, 9.6);
+    box(glow, "#ffb15a", 1.6, 0.04, 0.04, -7.6, 0.98, 9.9);
+    [-8.6, -7.6, -6.6].forEach((x) => cyl(lit, "#c4554a", 0.16, 0.14, 0.6, x, 0.35, 8.7, 8));
+    block(-8.9, 9.2, -6.3, 10);
+    cyl(lit, "#e7d3b4", 0.9, 0.9, 0.08, -4.2, 0.42, 8.6, 12);
+    [[-5.2, 8.6], [-3.2, 8.6], [-4.2, 7.6], [-4.2, 9.6]].forEach((p) => chairAt(p[0], p[1], "#1d3557", "#16304f"));
+    const glass = new THREE.MeshBasicMaterial({ color: 0x9ad7e4, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+    [[2.6, 1.6, 7.4, 1.55, -4.6, 0], [2.6, 1.6, 7.4, 1.55, -2.2, 0], [2.4, 1.6, 6.15, 1.55, -3.4, 1], [2.4, 1.6, 8.65, 1.55, -3.4, 1]].forEach((spec) => {
+      const wallMesh = new THREE.Mesh(new THREE.PlaneGeometry(spec[0], spec[1]), glass);
+      if (spec[5]) wallMesh.rotation.y = Math.PI / 2;
+      wallMesh.position.set(spec[2], spec[3], spec[4]);
+      wallMesh.raycast = function () {};
+      group.add(wallMesh);
+    });
+    box(lit, "#15202c", 1.6, 0.08, 0.7, 7.2, 0.74, -3.5);
+    block(6.4, -4.8, 8.6, -2.4);
+    for (let i = 0; i < 10; i += 1) plantAt(-8.6 + (i % 5) * 4.2, i < 5 ? -6.2 : 6.4, 0.7);
+    box(glow, accent, 14, 0.035, 0.03, 0, 2.3, 1);
+  }
+  function furnishLab() {
+    for (let c = 0; c < 4; c += 1) {
+      for (let r = 0; r < 3; r += 1) {
+        const x = -6.4 + c * 2.5;
+        const z = -3.6 + r * 2.3;
+        box(lit, "#f7f4ee", 1.8, 0.08, 0.7, x, 0.78, z);
+        box(lit, "#8d8a84", 0.08, 0.7, 0.08, x - 0.7, 0.4, z - 0.25);
+        box(lit, "#8d8a84", 0.08, 0.7, 0.08, x + 0.7, 0.4, z - 0.25);
+        box(glow, "#7ee0ff", 1.4, 0.02, 0.06, x, 0.84, z);
+        for (let t = 0; t < 4; t += 1) box(lit, t % 2 ? "#ffb15a" : "#2c313a", 0.08, 0.06, 0.28, x - 0.5 + t * 0.28, 0.88, z);
+        box(lit, "#1c2430", 0.4, 0.22, 0.3, x + 0.45, 0.95, z - 0.1);
+        block(x - 0.95, z - 0.45, x + 0.95, z + 0.45);
+      }
+    }
+    [2.2, 3.6, 5, 6.4].forEach((x, i) => {
+      box(lit, "#2c3440", 0.7, 0.55, 0.55, x, 0.4, 6.4);
+      box(glow, i % 2 ? "#ffb15a" : "#7ee0ff", 0.4, 0.05, 0.4, x, 0.72, 6.4);
+      box(lit, "#10161e", 0.08, 0.4, 0.08, x, 0.95, 6.4);
+      block(x - 0.4, 6.05, x + 0.4, 6.8);
+    });
+    [-1.4, 0.2, 1.8, 3.4].forEach((z) => {
+      box(lit, "#1a222c", 0.6, 1.7, 0.45, 8.55, 0.9, z);
+      for (let n = 0; n < 5; n += 1) blink.push({ x: 8.22, y: 0.35 + n * 0.28, z: z + 0.2 });
+    });
+    const glass = new THREE.MeshBasicMaterial({ color: 0xc6f1ff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false });
+    const serverGlass = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 2.2), glass);
+    serverGlass.rotation.y = Math.PI / 2;
+    serverGlass.position.set(7.7, 1.2, 1);
+    serverGlass.raycast = function () {};
+    group.add(serverGlass);
+    block(8.15, -1.8, 8.95, 3.8);
+    [-6.2, -4.6, -3].forEach((x) => {
+      box(lit, "#f7f7f2", 1.4, 1.1, 0.06, x, 1.4, -7.78);
+      box(glow, "#10161e", 1.1, 0.02, 0.02, x, 1.7, -7.74);
+      box(glow, "#10161e", 0.7, 0.02, 0.02, x, 1.35, -7.74);
+    });
+    box(lit, "#10161e", 2.4, 0.04, 2.4, 1.2, 0.08, 5.2);
+    [0.3, 1.2, 2.1].forEach((x) => {
+      cyl(lit, "#2c313a", 0.08, 0.08, 1.2, x, 0.7, 5.2, 8);
+      sphere(lit, "#7ee0ff", 0.14, x, 1.35, 5.2);
+    });
+    for (let i = 0; i < 8; i += 1) {
+      box(lit, "#8d8a84", 0.05, 1.6, 0.05, -8.6, 0.85, -6.2 + i * 0.4);
+      box(lit, "#8d8a84", 0.05, 1.6, 0.05, -6.2, 0.85, -6.2 + i * 0.4);
+    }
+    box(lit, "#8d8a84", 2.6, 0.05, 0.05, -7.4, 1.6, -6.2);
+    box(lit, "#8d8a84", 2.6, 0.05, 0.05, -7.4, 1.6, -3.4);
+    block(-8.8, -6.4, -6, -3.2);
+    drone = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.45), new THREE.MeshLambertMaterial({ color: 0xffb15a }));
+    drone.position.set(-7.4, 1.1, -4.8);
+    drone.raycast = function () {};
+    group.add(drone);
+    for (let i = 0; i < 8; i += 1) plantAt(-8 + (i % 4) * 4.5, i < 4 ? 7.4 : -6.6, 0.65);
+    box(glow, "#7ee0ff", 12, 0.03, 0.03, -1, 2.28, 0.5);
+  }
+  function furnishPent() {
+    box(lit, "#7eb8d4", 4.2, 0.08, 2.4, -6.2, 0.1, 6.4);
+    box(glow, "#fff1c9", 4, 0.02, 2.2, -6.2, 0.16, 6.4);
+    box(lit, "#e7d3b4", 0.5, 0.28, 1.2, -4.2, 0.2, 6.4);
+    box(lit, "#e7d3b4", 0.5, 0.28, 1.2, -8.2, 0.2, 6.4);
+    box(lit, "#6b2d3c", 5.4, 0.03, 3.4, -0.4, 0.09, 0.4);
+    box(lit, "#1d3557", 2.6, 0.36, 0.8, -1.6, 0.28, -0.4);
+    box(lit, "#16304f", 2.6, 0.4, 0.12, -1.6, 0.55, -0.75);
+    box(lit, "#c4554a", 2.2, 0.32, 0.75, 1.5, 0.26, 0.8);
+    box(lit, "#8d3a32", 2.2, 0.36, 0.12, 1.5, 0.5, 1.1);
+    box(lit, "#e7d3b4", 1.2, 0.08, 0.6, 0, 0.32, 0.2);
+    [[-3.2, 1.2], [2.8, -0.6]].forEach((p) => chairAt(p[0], p[1], "#5c3b2a", "#3e281c"));
+    box(lit, "#2a241c", 2.4, 1.15, 0.35, 3.4, 0.7, -6.6);
+    for (let row = 0; row < 5; row += 1) {
+      for (let col = 0; col < 6; col += 1) {
+        box(lit, (row + col) % 2 ? "#6b4a32" : "#8d6a4a", 0.32, 0.18, 0.22, 2.7 + col * 0.28, 0.2 + row * 0.2, -6.55);
+      }
+    }
+    box(glow, "#ffb15a", 0.7, 0.35, 0.08, 3.4, 0.45, -6.4);
+    block(2.2, -7.1, 4.6, -6.2);
+    for (let i = 0; i < 8; i += 1) {
+      box(lit, "#f7f3ea", 0.55, 0.7, 0.4, -9.4, 0.4, -5.5 + i * 0.85);
+      box(lit, "#e7d3b4", 0.5, 0.4, 0.28, -9.35, 1.35, -5.5 + i * 0.85);
+    }
+    block(-9.7, -6, -9.1, 1.6);
+    box(lit, "#f4efe6", 2.2, 0.9, 1.1, -6.4, 0.5, 1.2);
+    box(glow, "#fff1c9", 1.4, 0.02, 0.8, -6.4, 0.98, 1.2);
+    [-7.4, -6.4, -5.4, -7.1, -5.7].forEach((x, i) => cyl(lit, "#1c1612", 0.16, 0.14, 0.7, x, 0.4, i < 3 ? 2 : 0.4, 8));
+    box(lit, "#f7f3ea", 2.4, 0.08, 1.15, 6.2, 0.74, -2.4);
+    [[5.1, -2.4], [7.3, -2.4], [5.4, -3.3], [7, -1.5], [5.4, -1.5], [7, -3.3]].forEach((p) => {
+      chairAt(p[0], p[1], "#1d3557", "#16304f");
+      block(p[0] - 0.28, p[1] - 0.28, p[0] + 0.28, p[1] + 0.28);
+    });
+    block(5, -3.1, 7.4, -1.7);
+    books(-8.2, -4.2, 5);
+    books(-8.2, -1.6, 5);
+    box(lit, "#1d3557", 1.5, 0.08, 0.7, -5.6, 0.74, -4.4);
+    box(lit, "#10161e", 0.7, 0.4, 0.04, -5.6, 1.05, -4.7);
+    box(glow, "#ffb15a", 0.55, 0.28, 0.02, -5.6, 1.05, -4.66);
+    block(-6.5, -4.9, -4.7, -3.9);
+    [-8.4, -6.6, -4.6, -2.6].forEach((x) => {
+      box(lit, "#e7d3b4", 1.3, 0.22, 0.55, x, 0.18, 5.2);
+      box(lit, "#f7f3ea", 0.35, 0.12, 0.35, x + 0.3, 0.32, 5.2);
+    });
+    for (let i = 0; i < 14; i += 1) box(lit, "#d9d0c2", 0.28, 0.08, 0.22, -8.2 + (i % 7) * 0.55, 0.16, 6.2 + Math.floor(i / 7) * 0.4);
+    [[-8.6, 3.2], [8.4, 3.4], [8.2, -5.5], [-2.2, 6.8], [2.4, -5.8], [-6.2, 8.8]].forEach((p, i) => plantAt(p[0], p[1], 0.9 + (i % 3) * 0.2));
+    for (let i = 0; i < 6; i += 1) box(glow, "#ffb15a", 0.35, 0.06, 0.35, -6 + i * 2.4, 2.25, 1.2);
+    box(glow, "#fff1c9", 8, 0.03, 0.03, 0, 2.32, -6.8);
+  }
 
   const litMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -421,8 +648,29 @@ function buildKind(kind) {
       live.draw(live.ctx, time);
       live.tex.needsUpdate = true;
     }
-    if (arm) arm.rotation.y = Math.sin(time * 0.7) * 0.6;
-    if (door) door.rotation.y = time * 0.4;
+    const motion = calmMotion ? 0 : time;
+    if (arm) arm.rotation.y = Math.sin(motion * 0.7) * 0.6;
+    if (door) door.rotation.y = motion * 0.4;
+    if (drone) {
+      drone.position.y = 1.05 + Math.sin(motion * 2) * 0.18;
+      drone.rotation.y = motion * 0.8;
+    }
+    if (crowd && crowdHead) {
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < 8; i += 1) {
+        const lane = -4.6 + (i % 4) * 2.6;
+        const z = calmMotion ? 8.2 - (i % 4) * 0.8 : 10.5 - ((time * 0.85 + i * 1.15) % 7.4);
+        dummy.position.set(lane, 0.55, z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        crowd.setMatrixAt(i, dummy.matrix);
+        dummy.position.y = 1.02;
+        dummy.updateMatrix();
+        crowdHead.setMatrixAt(i, dummy.matrix);
+      }
+      crowd.instanceMatrix.needsUpdate = true;
+      crowdHead.instanceMatrix.needsUpdate = true;
+    }
     if (leds) {
       const on = Math.sin(time * 5) > -0.2;
       leds.material.color.set(on ? 0x9af6ff : 0x1a3a44);
@@ -470,14 +718,18 @@ function exteriorCore(scene) {
     emissiveMap: tex,
     emissiveIntensity: 0.35,
   });
-  const core = new THREE.Mesh(new THREE.BoxGeometry(2.1, 5.2, 1.5), mat);
-  core.position.set(-1.2, 9.5, 11.7);
+  // The old core sat at lobby height, in the south view, and filled the
+  // frame whenever the elevator ride dipped the camera.
+  const core = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 8), mat);
+  core.name = "outside-sign";
+  core.position.set(0, -8, 2);
   core.raycast = function () {};
   scene.add(core);
   const bandMat = new THREE.MeshBasicMaterial({ color: 0xffb15a });
-  [7.3, 9.2, 11.1].forEach((y) => {
-    const band = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.07, 1.56), bandMat);
-    band.position.set(-1.2, y, 11.7);
+  [-10, -7.5, -5].forEach((y) => {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.12, 8.2), bandMat);
+    band.name = "outside-sign";
+    band.position.set(0, y, 2);
     band.raycast = function () {};
     scene.add(band);
   });
@@ -531,6 +783,7 @@ export function buildExtraFloors(scene) {
     setNight: setNight,
     setQuality: setQuality,
     update: update,
+    setCalm: function (on) { calmMotion = !!on; },
     glosses: glosses,
     buttons: lobby.elevatorButtons.concat(sales.elevatorButtons, lab.elevatorButtons, pent.elevatorButtons),
   };

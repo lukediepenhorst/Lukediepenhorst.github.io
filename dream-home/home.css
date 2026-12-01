@@ -1,0 +1,15 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #d9e4ee; color: #1c2430; font-family: "Segoe UI", sans-serif; }
+#view, #view canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+header { position: fixed; top: 0; left: 0; right: 0; z-index: 3; display: flex; gap: 8px; align-items: center; padding: 10px 12px; }
+header strong { margin-right: auto; }
+header a { color: inherit; font-weight: 700; text-decoration: none; }
+button { font: inherit; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: #1c2430; color: white; }
+#rooms { position: absolute; top: 52px; left: 12px; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.94); padding: 8px; border-radius: 12px; max-height: 70vh; overflow: auto; }
+#rooms button { background: #f4f1ea; color: #1c2430; text-align: left; }
+.panel { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(217, 228, 238, 0.8); text-align: center; padding: 20px; }
+.panel[hidden], #rooms[hidden], #stick[hidden] { display: none !important; }
+#stick { position: fixed; z-index: 4; left: 16px; bottom: 16px; width: 108px; height: 108px; border-radius: 50%; background: rgba(28,36,48,0.25); touch-action: none; }
+#knob { position: absolute; left: 36px; top: 36px; width: 36px; height: 36px; border-radius: 50%; background: white; }
+footer { position: fixed; right: 12px; bottom: 12px; z-index: 3; font-size: 0.8rem; }
+#help-copy { max-width: 28rem; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
