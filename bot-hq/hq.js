@@ -743,10 +743,10 @@ function startScene(botInfos) {
     if (crew.setActiveFloor) crew.setActiveFloor(next, floor ? floor.stations : null);
     else crew.setVisible(next === 42);
     staff.show(next);
-    if (ceoOn) ceo.place(-1.2, next === 44 ? 1.4 : next === 0 ? 4.2 : 4.0);
+    if (ceoOn) ceo.place(0.2, next === 44 ? 1.2 : next === 0 ? 4.6 : 5.6);
     if (walkOn) {
-      walker.x = -1.2;
-      walker.z = next === 44 ? 1.4 : next === 0 ? 4.2 : 4.0;
+      walker.x = 0.2;
+      walker.z = next === 44 ? 1.2 : next === 0 ? 4.6 : 5.6;
     }
     document.querySelectorAll("#floor-switch button").forEach((button) => {
       button.setAttribute("aria-pressed", Number(button.dataset.floor) === next ? "true" : "false");
@@ -1171,13 +1171,13 @@ function startScene(botInfos) {
       if (fromBots.cheer || fromStaff.cheer) burstConfetti();
       stepConfetti(dt);
       camGoal.set(
-        ceo.state.x - Math.sin(ceo.state.yaw) * 5.6,
-        4.6,
-        ceo.state.z - Math.cos(ceo.state.yaw) * 5.6
+        ceo.state.x - Math.sin(ceo.state.yaw) * 3.6,
+        3.4,
+        ceo.state.z - Math.cos(ceo.state.yaw) * 3.6
       );
-      camGoal.x = THREE.MathUtils.clamp(camGoal.x, -9.2, 9.2);
+      camGoal.x = THREE.MathUtils.clamp(camGoal.x, -8.6, 8.6);
       // Stay north of the south wall. A pull-back past z 7.8 looks straight into that wall.
-      camGoal.z = THREE.MathUtils.clamp(camGoal.z, -6.8, 7.2);
+      camGoal.z = THREE.MathUtils.clamp(camGoal.z, -6.4, 6.8);
       camGoal.y = Math.max(1.8, camGoal.y);
       lookGoal.set(ceo.state.x, 1.05, ceo.state.z);
       camera.position.lerp(camGoal, 0.18);
