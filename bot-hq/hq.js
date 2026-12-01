@@ -734,7 +734,7 @@ function startScene(botInfos) {
   }
 
   let ride = null;
-  let pendingFloor = 0;
+  let pendingFloor = null;
   function commitFloor(next) {
     floorId = next;
     office.interior.visible = next === 42;
@@ -813,9 +813,9 @@ function startScene(botInfos) {
       ride = null;
       floorBusy = false;
       window.setTimeout(() => { if (floorCard) floorCard.hidden = true; }, 280);
-      if (pendingFloor && pendingFloor !== floorId) {
+      if (pendingFloor !== null && pendingFloor !== floorId) {
         const queued = pendingFloor;
-        pendingFloor = 0;
+        pendingFloor = null;
         setFloor(queued);
       }
       if (!ceoOn && !bird && !walkOn) {
@@ -893,6 +893,7 @@ function startScene(botInfos) {
     if (intro) endIntro(false);
     if (tour || tourArm) stopTour();
     if (bird) setBird(false);
+    tween = null;
     stopFollow();
     ceoOn = true;
     controls.enabled = false;
@@ -1010,6 +1011,7 @@ function startScene(botInfos) {
     if (tour || tourArm) stopTour();
     if (ceoOn) stopCeo(true);
     if (bird) setBird(false);
+    tween = null;
     walkOn = true;
     controls.enabled = false;
     if (joystick) joystick.hidden = false;
@@ -1174,7 +1176,8 @@ function startScene(botInfos) {
         ceo.state.z - Math.cos(ceo.state.yaw) * 5.6
       );
       camGoal.x = THREE.MathUtils.clamp(camGoal.x, -9.2, 9.2);
-      camGoal.z = THREE.MathUtils.clamp(camGoal.z, -7.2, 12.15);
+      // Stay north of the south wall. A pull-back past z 7.8 looks straight into that wall.
+      camGoal.z = THREE.MathUtils.clamp(camGoal.z, -6.8, 7.2);
       camGoal.y = Math.max(1.8, camGoal.y);
       lookGoal.set(ceo.state.x, 1.05, ceo.state.z);
       camera.position.lerp(camGoal, 0.18);
