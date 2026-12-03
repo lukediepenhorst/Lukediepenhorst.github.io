@@ -550,7 +550,7 @@ export function createCrew(scene, office, bots, options) {
       eyes: eyes,
       mouth: mouth,
       nod: 0,
-      homeFloor: HOME_FLOOR[info.id] || 42,
+      homeFloor: Object.prototype.hasOwnProperty.call(HOME_FLOOR, info.id) ? HOME_FLOOR[info.id] : 42,
       parked: false,
     };
     crew.push(bot);
