@@ -1547,9 +1547,9 @@ export function buildOffice(scene, bots, options) {
   // Shorter blocks and a street grid, far below the floor.
   const lowMat = new THREE.MeshLambertMaterial({
     color: 0x6a7380,
-    map: towerMap,
+    map: towerMat.map,
     emissive: 0xffe6bf,
-    emissiveMap: towerMap,
+    emissiveMap: towerMat.map,
     emissiveIntensity: 0.05,
   });
   const lowCount = 28;
