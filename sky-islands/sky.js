@@ -20,6 +20,22 @@ scene.add(new THREE.AmbientLight(0xfff6ea, 0.15));
 const sun = new THREE.DirectionalLight(0xfff8ee, 1.2);
 sun.position.set(20, 30, 10);
 scene.add(sun);
+const sea = new THREE.Mesh(
+  new THREE.CircleGeometry(80, 24),
+  new THREE.MeshLambertMaterial({ color: 0x7ec8ef })
+);
+sea.rotation.x = -Math.PI / 2;
+sea.position.y = -8;
+scene.add(sea);
+for (let i = 0; i < 6; i += 1) {
+  const cloud = new THREE.Mesh(
+    new THREE.SphereGeometry(1.6 + (i % 3) * 0.4, 8, 6),
+    new THREE.MeshLambertMaterial({ color: 0xfffdf8 })
+  );
+  cloud.scale.set(2.2, 0.55, 1.2);
+  cloud.position.set(-18 + i * 7, 8 + (i % 2), -10 + (i % 3) * 6);
+  scene.add(cloud);
+}
 
 const islands = [
   [0, 0, 0, 6], [14, 2, -8, 4], [-12, 4, -6, 3.5], [8, -2, 16, 4.5],

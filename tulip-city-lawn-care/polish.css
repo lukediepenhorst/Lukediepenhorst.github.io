@@ -1,0 +1,43 @@
+/* Visual pass on top of the existing lawn site. The form and config are untouched. */
+body {
+  background:
+    radial-gradient(900px 420px at 100% -10%, rgba(79, 154, 110, 0.18), transparent 50%),
+    linear-gradient(180deg, #f7f4ec 0%, #e7f0e8 100%);
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79, 154, 110, 0.35), transparent 70%);
+  animation: floaty 8s ease-in-out infinite;
+}
+.hero h1 {
+  font-size: clamp(3.1rem, 6vw, 5.4rem);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+.btn, .hero-actions .btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.service-card, .why-card, .testimonial, .widget-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.service-card:hover, .why-card:hover, .testimonial:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(20, 38, 31, 0.12);
+}
+@keyframes floaty {
+  50% { transform: translateY(12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .btn, .service-card, .why-card, .testimonial { animation: none; transition: none; }
+}

@@ -19,6 +19,28 @@ const hemi = new THREE.HemisphereLight(0xfff6ea, 0x8aa0b4, 0.95);
 const sun = new THREE.DirectionalLight(0xfff8f0, 1.15);
 sun.position.set(12, 20, 8);
 scene.add(hemi, sun);
+const warmLight = new THREE.PointLight(0xffb15a, 6, 16, 2);
+warmLight.position.set(0, 2.6, 4);
+const coolLight = new THREE.PointLight(0xc5e6ff, 4, 14, 2);
+coolLight.position.set(9, 2.2, 6);
+scene.add(warmLight, coolLight);
+const poolWater = new THREE.Mesh(
+  new THREE.CircleGeometry(2.15, 28),
+  new THREE.MeshStandardMaterial({ color: 0x8ecae6, metalness: 0.72, roughness: 0.12, transparent: true, opacity: 0.92 })
+);
+poolWater.rotation.x = -Math.PI / 2;
+poolWater.position.set(9.6, 0.34, 5.4);
+const glass = new THREE.Mesh(
+  new THREE.PlaneGeometry(18, 2.2),
+  new THREE.MeshStandardMaterial({ color: 0xd7eef8, metalness: 0.45, roughness: 0.08, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+);
+glass.position.set(0, 1.4, 12.5);
+scene.add(poolWater, glass);
+for (let i = 0; i < 5; i += 1) {
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(3, 8 + i * 2, 3), new THREE.MeshLambertMaterial({ color: 0x8aa0b4 }));
+  tower.position.set(-16 + i * 8, 4, 20);
+  scene.add(tower);
+}
 
 const lit = [];
 const glow = [];
@@ -289,6 +311,7 @@ function frame() {
       o.stop(audioCtx.currentTime + 0.42);
     }
   }
+  poolWater.position.y = 0.34 + Math.sin(clock.elapsedTime * 1.3) * 0.02;
   const cp = Math.cos(pos.pitch);
   camera.position.set(pos.x, 1.6, pos.z);
   camera.lookAt(pos.x + Math.sin(pos.yaw) * cp, 1.6 + Math.sin(pos.pitch), pos.z + Math.cos(pos.yaw) * cp);

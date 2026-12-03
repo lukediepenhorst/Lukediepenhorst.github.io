@@ -230,11 +230,19 @@ export function buildCity(scene) {
   group.add(trees);
 
   const carMat = new THREE.MeshLambertMaterial({ color: 0xd8dde4, emissive: 0xfff1c9, emissiveIntensity: 0.05 });
-  const cars = new THREE.InstancedMesh(new THREE.BoxGeometry(1.8, 0.7, 3.4), carMat, 24);
+  const cars = new THREE.InstancedMesh(new THREE.BoxGeometry(2.2, 0.9, 4.4), carMat, 24);
   const headlights = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), 24);
   cars.raycast = function () {};
   headlights.raycast = function () {};
   group.add(cars, headlights);
+  [[22, 22], [-22, 22], [22, -22], [-22, -22]].forEach((p) => {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4.2, 6), new THREE.MeshLambertMaterial({ color: 0x2a3138 }));
+    pole.position.set(p[0], 1.2, p[1]);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.7, 0.28), new THREE.MeshBasicMaterial({ color: 0x3ddc6a }));
+    lamp.position.set(p[0], 3.2, p[1]);
+    pole.raycast = lamp.raycast = function () {};
+    group.add(pole, lamp);
+  });
   let shown = 24;
   let nightK = 0;
 
