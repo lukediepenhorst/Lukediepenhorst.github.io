@@ -78,10 +78,19 @@ wall(11, -9, 4, 0.16);
 
 [-2.2, 2.2].forEach((x) => cyl("#f7f3ea", 0.28, 5.2, x, 2.6, 10.2));
 box(lit, "#f7f3ea", 8, 0.1, 3.2, 0, 2.7, 6.2);
-box(lit, "#1d3557", 3.4, 0.4, 1.2, 0, 0.35, 3.2);
-box(lit, "#16304f", 3.4, 0.45, 0.16, 0, 0.6, 2.65);
-box(lit, "#c4554a", 2.4, 0.34, 0.8, -2.4, 0.28, 4.4);
-box(lit, "#c4554a", 2.4, 0.34, 0.8, 2.4, 0.28, 4.4);
+function sofa(color, x, z, w) {
+  box(lit, color, w, 0.32, 0.85, x, 0.28, z);
+  box(lit, color, w, 0.45, 0.18, x, 0.52, z - 0.34);
+  cyl(color, 0.18, 0.45, x - w / 2, 0.32, z);
+  cyl(color, 0.18, 0.45, x + w / 2, 0.32, z);
+  const cushion = new THREE.SphereGeometry(0.18, 10, 8);
+  cushion.scale(1.4, 0.55, 0.9);
+  cushion.translate(x, 0.5, z + 0.05);
+  lit.push(paint(cushion, "#f4efe6"));
+}
+sofa("#1d3557", 0, 3.2, 3.2);
+sofa("#c4554a", -2.6, 4.6, 2.2);
+sofa("#c4554a", 2.6, 4.6, 2.2);
 box(lit, "#6b2d3c", 6, 0.03, 3.6, 0, 0.1, 3.6);
 box(lit, "#e7d3b4", 1.4, 0.08, 0.7, 0, 0.36, 4.6);
 solid(-1.8, 2.6, 1.8, 3.9);
@@ -143,7 +152,7 @@ scene.children[scene.children.length - (glow.length ? 2 : 1)].raycast = function
 
 const rooms = [
   { name: "Entry", x: 0, z: 10.2 },
-  { name: "Living", x: 0, z: 4.4 },
+  { name: "Living", x: 0, z: 6.2 },
   { name: "Kitchen", x: -10, z: 3.8 },
   { name: "Theater", x: -10, z: -5 },
   { name: "Gaming", x: 0, z: -5.5 },

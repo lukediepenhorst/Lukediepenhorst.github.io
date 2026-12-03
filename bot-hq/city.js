@@ -143,6 +143,31 @@ export function buildCity(scene) {
   sky.position.y = 8;
   sky.raycast = function () {};
   group.add(sky);
+  const sunMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(5, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xfff3c4, fog: false })
+  );
+  const moonMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(3.2, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xe7eef8, fog: false })
+  );
+  sunMesh.position.set(-55, 42, -20);
+  moonMesh.position.set(48, 36, -28);
+  const starPositions = new Float32Array(180 * 3);
+  for (let i = 0; i < 180; i += 1) {
+    const a = Math.random() * Math.PI * 2;
+    const b = 0.3 + Math.random() * 1.1;
+    const r = 140;
+    starPositions[i * 3] = Math.cos(a) * Math.cos(b) * r;
+    starPositions[i * 3 + 1] = 20 + Math.abs(Math.sin(b)) * 80;
+    starPositions[i * 3 + 2] = Math.sin(a) * Math.cos(b) * r;
+  }
+  const stars = new THREE.Points(
+    new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(starPositions, 3)),
+    new THREE.PointsMaterial({ color: 0xfff8ea, size: 1.4, sizeAttenuation: true, fog: false })
+  );
+  sunMesh.raycast = moonMesh.raycast = stars.raycast = function () {};
+  group.add(sunMesh, moonMesh, stars);
   function paintSky(k) {
     const gdt = skyCtx.createLinearGradient(0, 0, 0, 256);
     gdt.addColorStop(0, k > 0.55 ? "#070b16" : k > 0.25 ? "#24365c" : "#7eb6e0");
@@ -215,6 +240,12 @@ export function buildCity(scene) {
     carMat.emissiveIntensity = 0.05 + k * 0.35;
     lamps.material.emissiveIntensity = 0.04 + k * 1.4;
     river.material.color.set(k > 0.5 ? 0x16364a : 0x3d7ea8);
+    sunMesh.visible = k < 0.72;
+    moonMesh.visible = k > 0.28;
+    stars.material.opacity = Math.max(0, (k - 0.35) / 0.65);
+    stars.material.transparent = true;
+    sunMesh.position.set(-55 + k * 90, 48 - k * 30, -20);
+    moonMesh.position.set(40 - k * 20, 18 + k * 28, -28);
     paintSky(k);
     if (scene.fog) {
       scene.fog.near = shown < 24 ? 42 : 58;

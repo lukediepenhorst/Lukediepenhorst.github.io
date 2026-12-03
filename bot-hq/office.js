@@ -1418,66 +1418,131 @@ export function buildOffice(scene, bots, options) {
 
   if (debug) addDebug(interior, nodes, edgeList, pathErrors);
 
-  const towerTex = document.createElement("canvas");
-  towerTex.width = 64;
-  towerTex.height = 128;
-  const tg = towerTex.getContext("2d");
-  tg.fillStyle = "#243040";
-  tg.fillRect(0, 0, 64, 128);
-  for (let y = 6; y < 122; y += 10) {
-    for (let x = 5; x < 60; x += 9) {
-      const litWindow = ((x * 3 + y * 5) % 13) > 5;
-      tg.fillStyle = litWindow ? "#f6e2b0" : "#10151c";
-      tg.fillRect(x, y, 4, 6);
+  function facade(base, glass) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, 128, 256);
+    ctx.fillStyle = glass;
+    for (let y = 8; y < 248; y += 16) {
+      for (let x = 6; x < 122; x += 14) {
+        const on = ((x * 3 + y * 7) % 17) > 6;
+        ctx.fillStyle = on ? "#ffe6b0" : glass;
+        ctx.fillRect(x, y, 8, 10);
+      }
     }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return new THREE.MeshLambertMaterial({
+      color: 0xffffff,
+      map: tex,
+      emissive: 0xffe6bf,
+      emissiveMap: tex,
+      emissiveIntensity: 0.35,
+    });
   }
-  const towerMap = new THREE.CanvasTexture(towerTex);
-  towerMap.colorSpace = THREE.SRGBColorSpace;
-  towerMap.wrapS = THREE.RepeatWrapping;
-  towerMap.wrapT = THREE.RepeatWrapping;
-  const towerMat = new THREE.MeshLambertMaterial({
-    color: 0xb7c0cc,
-    map: towerMap,
-    emissive: 0xffe6bf,
-    emissiveMap: towerMap,
-    emissiveIntensity: 0.16,
-  });
-  // Nearby towers rise through this floor and past it, so the overhead view
-  // sees them beyond the glass. Their bases sit well below the slab.
+  const towerMat = facade("#1c2836", "#243044");
+  const stoneMat = facade("#3a342c", "#2a241c");
+  const blueMat = facade("#16324a", "#0e2436");
+  const mats = [towerMat, stoneMat, blueMat];
+  // Nearby towers frame the default overhead shot. Keep the southeast
+  // camera spot (around x 18, z 24) clear of their volumes.
   const nearTowers = [
-    [20, 0, 5.5, 5, 36],
-    [24, -10, 4.5, 6, 28],
-    [18, 8, 6, 4.5, 24],
-    [-22, 0, 5, 6, 40],
-    [-18, -10, 6, 4, 30],
-    [2, -24, 7, 5, 42],
-    [-10, -22, 5, 5, 26],
-    [24, 16, 5, 5, 32],
-    [-18, 18, 6, 4.5, 34],
-    [28, 4, 4, 4, 22],
+    [22, -2, 6, 5.5, 48, 0],
+    [26, -12, 5, 6, 34, 1],
+    [-24, 2, 6, 6.5, 52, 2],
+    [-20, -12, 5.5, 4.5, 36, 1],
+    [4, -26, 7, 5.5, 56, 0],
+    [-12, -24, 5, 5, 32, 2],
+    [26, 14, 5, 5, 40, 1],
+    [-20, 16, 6, 5, 44, 0],
+    [30, 2, 4.5, 4.5, 28, 2],
+    [-30, -4, 5, 5, 30, 1],
   ];
   const towers = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), towerMat, nearTowers.length);
-  towers.raycast = function () {};
+  const setbacks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), stoneMat, nearTowers.length);
+  const crowns = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1, 0.35, 1),
+    new THREE.MeshBasicMaterial({ color: 0xffb15a }),
+    nearTowers.length
+  );
+  towers.raycast = setbacks.raycast = crowns.raycast = function () {};
   const towerDummy = new THREE.Object3D();
   nearTowers.forEach((spec, i) => {
     const h = spec[4];
-    const base = -14;
+    const base = -12;
+    const matIndex = spec[5];
     towerDummy.position.set(spec[0], base + h / 2, spec[1]);
     towerDummy.scale.set(spec[2], h, spec[3]);
     towerDummy.rotation.set(0, 0, 0);
     towerDummy.updateMatrix();
     towers.setMatrixAt(i, towerDummy.matrix);
+    towerDummy.position.y = base + h + 3;
+    towerDummy.scale.set(spec[2] * 0.62, 6, spec[3] * 0.62);
+    towerDummy.updateMatrix();
+    setbacks.setMatrixAt(i, towerDummy.matrix);
+    towerDummy.position.y = base + h + 6.3;
+    towerDummy.scale.set(spec[2] * 0.7, 1, spec[3] * 0.7);
+    towerDummy.updateMatrix();
+    crowns.setMatrixAt(i, towerDummy.matrix);
+    towers.setColorAt(i, new THREE.Color(mats[matIndex].color));
   });
-  towers.instanceMatrix.needsUpdate = true;
-  scene.add(towers);
+  // Per-building tint, applied as instance color on one shared map.
+  const tints = [0xb7c6d4, 0xc4b49a, 0x8fb4c9];
+  nearTowers.forEach((spec, i) => {
+    towers.setColorAt(i, new THREE.Color(tints[spec[5]]));
+    setbacks.setColorAt(i, new THREE.Color(tints[(spec[5] + 1) % 3]));
+  });
+  towerMat.color.set(0xffffff);
+  stoneMat.color.set(0xffffff);
+  towers.instanceColor.needsUpdate = true;
+  setbacks.instanceColor.needsUpdate = true;
+  scene.add(towers, setbacks, crowns);
 
-  // The floor sits on top of its own shaft, so the slab reads as a high floor
-  // rather than a building standing on the ground.
-  const shaft = new THREE.Mesh(new THREE.BoxGeometry(14, 36, 18), towerMat);
+  // Glass curtain wall and a lit crown just under the floor plate, so the
+  // default view reads a tower instead of a bare slab.
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(13.2, 34, 17), blueMat);
   shaft.name = "outside-sign";
-  shaft.position.set(0, -18, 1.2);
+  shaft.position.set(0, -17.2, 1.4);
   shaft.raycast = function () {};
-  scene.add(shaft);
+  const glassSkin = new THREE.Mesh(
+    new THREE.BoxGeometry(14.2, 33, 18),
+    new THREE.MeshBasicMaterial({ color: 0x9ad7e4, transparent: true, opacity: 0.18, depthWrite: false })
+  );
+  glassSkin.name = "outside-sign";
+  glassSkin.position.copy(shaft.position);
+  glassSkin.raycast = function () {};
+  const crown = new THREE.Mesh(
+    new THREE.TorusGeometry(11.2, 0.22, 8, 40),
+    new THREE.MeshBasicMaterial({ color: 0xffb15a })
+  );
+  crown.rotation.x = Math.PI / 2;
+  crown.position.set(0, -0.45, 2.2);
+  crown.raycast = function () {};
+  scene.add(shaft, glassSkin, crown);
+  const plaza = new THREE.Mesh(
+    new THREE.CircleGeometry(4.2, 20),
+    new THREE.MeshLambertMaterial({ color: 0xd9d0c2 })
+  );
+  plaza.rotation.x = -Math.PI / 2;
+  plaza.position.set(0, -0.2, -14);
+  plaza.raycast = function () {};
+  const basin = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.5, 1.6, 0.35, 16),
+    new THREE.MeshLambertMaterial({ color: 0x8d8a84 })
+  );
+  basin.position.set(0, 0.15, -14);
+  const water = new THREE.Mesh(
+    new THREE.CircleGeometry(1.35, 16),
+    new THREE.MeshBasicMaterial({ color: 0x7eb8d4 })
+  );
+  water.rotation.x = -Math.PI / 2;
+  water.position.set(0, 0.36, -14);
+  basin.raycast = water.raycast = function () {};
+  scene.add(plaza, basin, water);
 
   // Shorter blocks and a street grid, far below the floor.
   const lowMat = new THREE.MeshLambertMaterial({
@@ -1650,6 +1715,8 @@ export function buildOffice(scene, bots, options) {
   function setNight(amount) {
     const k = amount === true ? 1 : amount === false ? 0 : amount;
     towerMat.emissiveIntensity = 0.2 + k * 2.4;
+    stoneMat.emissiveIntensity = 0.15 + k * 1.8;
+    blueMat.emissiveIntensity = 0.25 + k * 2.2;
     towerMat.color.set(k > 0.45 ? 0xffffff : 0xc9d2dc);
     lowMat.emissiveIntensity = 0.05 + k * 1.05;
     lowMat.color.set(k > 0.45 ? 0xfff4dc : 0x6a7380);
