@@ -15,7 +15,7 @@ const fogColor = new THREE.Color(0x0b4c6e);
 scene.background = fogColor;
 scene.fog = new THREE.FogExp2(0x0b4c6e, 0.035);
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 180);
-scene.add(new THREE.HemisphereLight(0x9fd8ef, 0x042033, 0.7));
+scene.add(new THREE.HemisphereLight(0x9fd8ef, 0x042033, 0.85));
 const head = new THREE.SpotLight(0xe8fbff, 0, 18, 0.5, 0.4, 1);
 scene.add(head);
 scene.add(head.target);
@@ -38,6 +38,11 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 160), new THREE.MeshLam
 floor.rotation.x = -Math.PI / 2;
 floor.position.set(0, -40, -20);
 scene.add(floor);
+for (let i = 0; i < 8; i += 1) {
+  const kelp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 5), new THREE.MeshLambertMaterial({ color: 0x2f6b4d }));
+  kelp.position.set(-10 + i * 2.4, -6, -8 - (i % 3) * 3);
+  scene.add(kelp);
+}
 for (let i = 0; i < 8; i += 1) {
   const wall = new THREE.Mesh(new THREE.BoxGeometry(3, 6 + (i % 3), 3), new THREE.MeshLambertMaterial({ color: 0x14506a }));
   wall.position.set((i % 2 ? -1 : 1) * (6 + i), -6 - i * 3.5, -8 - i * 6);

@@ -19,6 +19,28 @@ const hemi = new THREE.HemisphereLight(0xfff6ea, 0x8aa0b4, 0.95);
 const sun = new THREE.DirectionalLight(0xfff8f0, 1.15);
 sun.position.set(12, 20, 8);
 scene.add(hemi, sun);
+const warmLight = new THREE.PointLight(0xffb15a, 6, 16, 2);
+warmLight.position.set(0, 2.6, 4);
+const coolLight = new THREE.PointLight(0xc5e6ff, 4, 14, 2);
+coolLight.position.set(9, 2.2, 6);
+scene.add(warmLight, coolLight);
+const poolWater = new THREE.Mesh(
+  new THREE.CircleGeometry(2.15, 28),
+  new THREE.MeshStandardMaterial({ color: 0x8ecae6, metalness: 0.72, roughness: 0.12, transparent: true, opacity: 0.92 })
+);
+poolWater.rotation.x = -Math.PI / 2;
+poolWater.position.set(9.6, 0.34, 5.4);
+const glass = new THREE.Mesh(
+  new THREE.PlaneGeometry(18, 2.2),
+  new THREE.MeshStandardMaterial({ color: 0xd7eef8, metalness: 0.45, roughness: 0.08, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+);
+glass.position.set(0, 1.4, 12.5);
+scene.add(poolWater, glass);
+for (let i = 0; i < 5; i += 1) {
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(3, 8 + i * 2, 3), new THREE.MeshLambertMaterial({ color: 0x8aa0b4 }));
+  tower.position.set(-16 + i * 8, 4, 20);
+  scene.add(tower);
+}
 
 const lit = [];
 const glow = [];
@@ -78,10 +100,19 @@ wall(11, -9, 4, 0.16);
 
 [-2.2, 2.2].forEach((x) => cyl("#f7f3ea", 0.28, 5.2, x, 2.6, 10.2));
 box(lit, "#f7f3ea", 8, 0.1, 3.2, 0, 2.7, 6.2);
-box(lit, "#1d3557", 3.4, 0.4, 1.2, 0, 0.35, 3.2);
-box(lit, "#16304f", 3.4, 0.45, 0.16, 0, 0.6, 2.65);
-box(lit, "#c4554a", 2.4, 0.34, 0.8, -2.4, 0.28, 4.4);
-box(lit, "#c4554a", 2.4, 0.34, 0.8, 2.4, 0.28, 4.4);
+function sofa(color, x, z, w) {
+  box(lit, color, w, 0.32, 0.85, x, 0.28, z);
+  box(lit, color, w, 0.45, 0.18, x, 0.52, z - 0.34);
+  cyl(color, 0.18, 0.45, x - w / 2, 0.32, z);
+  cyl(color, 0.18, 0.45, x + w / 2, 0.32, z);
+  const cushion = new THREE.SphereGeometry(0.18, 10, 8);
+  cushion.scale(1.4, 0.55, 0.9);
+  cushion.translate(x, 0.5, z + 0.05);
+  lit.push(paint(cushion, "#f4efe6"));
+}
+sofa("#1d3557", 0, 3.2, 3.2);
+sofa("#c4554a", -2.6, 4.6, 2.2);
+sofa("#c4554a", 2.6, 4.6, 2.2);
 box(lit, "#6b2d3c", 6, 0.03, 3.6, 0, 0.1, 3.6);
 box(lit, "#e7d3b4", 1.4, 0.08, 0.7, 0, 0.36, 4.6);
 solid(-1.8, 2.6, 1.8, 3.9);
@@ -143,7 +174,7 @@ scene.children[scene.children.length - (glow.length ? 2 : 1)].raycast = function
 
 const rooms = [
   { name: "Entry", x: 0, z: 10.2 },
-  { name: "Living", x: 0, z: 4.4 },
+  { name: "Living", x: 0, z: 6.2 },
   { name: "Kitchen", x: -10, z: 3.8 },
   { name: "Theater", x: -10, z: -5 },
   { name: "Gaming", x: 0, z: -5.5 },
@@ -280,6 +311,7 @@ function frame() {
       o.stop(audioCtx.currentTime + 0.42);
     }
   }
+  poolWater.position.y = 0.34 + Math.sin(clock.elapsedTime * 1.3) * 0.02;
   const cp = Math.cos(pos.pitch);
   camera.position.set(pos.x, 1.6, pos.z);
   camera.lookAt(pos.x + Math.sin(pos.yaw) * cp, 1.6 + Math.sin(pos.pitch), pos.z + Math.cos(pos.yaw) * cp);
