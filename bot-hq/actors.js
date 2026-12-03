@@ -918,7 +918,13 @@ export function createCrew(scene, office, bots, options) {
       bot.z = target.z;
       bot.nodeId = target.id;
       bot.path.shift();
-      if (!bot.path.length) arrive(bot);
+      if (!bot.path.length) {
+        if (bot.patrol && bot.patrol.length) {
+          bot.patrolI = ((bot.patrolI || 0) + 1) % bot.patrol.length;
+          const nextStop = bot.patrol[bot.patrolI];
+          bot.path = [{ x: nextStop.x, z: nextStop.z }];
+        } else arrive(bot);
+      }
       return;
     }
     const step = Math.min(dist, bot.speed * dt);
@@ -1206,6 +1212,7 @@ export function createCrew(scene, office, bots, options) {
       bot.group.visible = here;
       if (!here) return;
       if (id === 42) {
+        bot.patrol = null;
         if (bot.parked) {
           bot.parked = false;
           standAt(bot, bot.seatId, "sit", 5);
@@ -1221,6 +1228,7 @@ export function createCrew(scene, office, bots, options) {
         { x: spot.x, z: spot.z },
       ];
       bot.parked = false;
+      bot.queue = [];
       bot.patrol = loop;
       bot.patrolI = 0;
       bot.x = spot.x;
