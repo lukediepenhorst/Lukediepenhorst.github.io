@@ -901,6 +901,12 @@ export function createCrew(scene, office, bots, options) {
     }
     const target = bot.path[0];
     if (!target) {
+      if (bot.patrol && bot.patrol.length) {
+        bot.patrolI = ((bot.patrolI || 0) + 1) % bot.patrol.length;
+        const next = bot.patrol[bot.patrolI];
+        bot.path = [{ x: next.x, z: next.z }];
+        return;
+      }
       arrive(bot);
       return;
     }
@@ -1208,16 +1214,22 @@ export function createCrew(scene, office, bots, options) {
       }
       const spot = stations && stations[bot.id];
       if (!spot) return;
-      bot.parked = true;
+      const loop = [
+        { x: spot.x, z: spot.z },
+        { x: spot.x, z: Math.min(10.2, spot.z + 3.2) },
+        { x: Math.max(-6, Math.min(6, spot.x + 2.4)), z: Math.min(10.2, spot.z + 3.2) },
+        { x: spot.x, z: spot.z },
+      ];
+      bot.parked = false;
+      bot.patrol = loop;
+      bot.patrolI = 0;
       bot.x = spot.x;
       bot.z = spot.z;
-      bot.path = [];
-      bot.mode = "act";
-      bot.action = { pose: spot.pose, seconds: 9999 };
-      bot.timer = 9999;
+      bot.path = [{ x: loop[1].x, z: loop[1].z }];
+      bot.mode = "walk";
+      bot.speed = bot.speed || 1.1;
       bot.face = spot.face;
-      bot.sit = spot.pose === "sit" ? 1 : 0;
-      bot.group.rotation.y = spot.face;
+      bot.sit = 0;
       bot.group.position.set(spot.x, 0.035, spot.z);
     });
     const any = crew.some((bot) => bot.group.visible);

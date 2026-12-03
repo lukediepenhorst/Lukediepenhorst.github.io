@@ -51,23 +51,28 @@ export function buildCity(scene) {
     new THREE.MeshLambertMaterial({ map: streetMap, color: 0x9aa3ad })
   );
   street.rotation.x = -Math.PI / 2;
-  street.position.y = -36;
+  street.position.y = -0.9;
+  streetMap.repeat.set(4, 4);
   street.raycast = function () {};
   group.add(street);
 
-  const river = new THREE.Mesh(
-    new THREE.PlaneGeometry(420, 28),
-    new THREE.MeshLambertMaterial({ color: 0x3d7ea8 })
-  );
+  const riverMat = new THREE.MeshStandardMaterial({
+    color: 0x3d7ea8,
+    metalness: 0.72,
+    roughness: 0.16,
+    emissive: 0x0c3048,
+    emissiveIntensity: 0.25,
+  });
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(150, 14), riverMat);
   river.rotation.x = -Math.PI / 2;
-  river.position.set(0, -35.7, -70);
+  river.position.set(0, -0.72, -30);
   river.raycast = function () {};
   group.add(river);
   const bridge = new THREE.Mesh(
-    new THREE.BoxGeometry(16, 1.2, 30),
-    new THREE.MeshLambertMaterial({ color: 0x8d8680 })
+    new THREE.BoxGeometry(10, 0.45, 16),
+    new THREE.MeshLambertMaterial({ color: 0xc4b49a })
   );
-  bridge.position.set(10, -34.6, -70);
+  bridge.position.set(0, -0.35, -30);
   bridge.raycast = function () {};
   group.add(bridge);
 
@@ -100,10 +105,10 @@ export function buildCity(scene) {
     for (let j = -7; j <= 7 && n < count; j += 1) {
       const x = i * 26;
       const z = j * 26;
-      if (Math.abs(x) < 36 && Math.abs(z) < 36) continue;
-      if (x > 6 && z > 4 && x < 40 && z < 48) continue;
-      const h = 14 + ((Math.abs(i * 5 + j * 3) + n) % 28);
-      dummy.position.set(x, -36 + h / 2, z);
+      if (Math.abs(x) < 24 && Math.abs(z) < 24) continue;
+      if (x > 12 && z > 16 && x < 48 && z < 52) continue;
+      const h = 10 + ((Math.abs(i * 5 + j * 3) + n) % 26);
+      dummy.position.set(x, -0.9 + h / 2, z);
       dummy.scale.set(7 + (n % 5), h, 7 + ((n + 2) % 6));
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix();
@@ -122,7 +127,7 @@ export function buildCity(scene) {
   const tall = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), bmat, tallSpots.length);
   tall.raycast = function () {};
   tallSpots.forEach((spec, i) => {
-    dummy.position.set(spec[0], -16 + spec[4] / 2, spec[1]);
+    dummy.position.set(spec[0], -0.9 + spec[4] / 2, spec[1]);
     dummy.scale.set(spec[2], spec[4], spec[3]);
     dummy.rotation.set(0, 0, 0);
     dummy.updateMatrix();
@@ -187,10 +192,10 @@ export function buildCity(scene) {
   }
   paintSky(0);
 
-  [[-58, 48], [62, -36], [-70, -54], [48, 62]].forEach((p) => {
+  [[-28, 8], [28, -6], [-30, -8], [8, 26], [-8, -26]].forEach((p) => {
     const park = new THREE.Mesh(new THREE.PlaneGeometry(22, 16), new THREE.MeshLambertMaterial({ color: 0x3d7a45 }));
     park.rotation.x = -Math.PI / 2;
-    park.position.set(p[0], -35.65, p[1]);
+    park.position.set(p[0], -0.82, p[1]);
     park.raycast = function () {};
     group.add(park);
   });
@@ -204,7 +209,7 @@ export function buildCity(scene) {
   for (let i = 0; i < 36; i += 1) {
     const along = -80 + (i % 12) * 14;
     const side = (Math.floor(i / 12) - 1) * 18;
-    dummy.position.set(i % 2 ? along : side, -33.6, i % 2 ? side : along);
+    dummy.position.set(i % 2 ? along : side, -0.15, i % 2 ? side : along);
     dummy.scale.set(1, 1, 1);
     dummy.rotation.set(0, 0, 0);
     dummy.updateMatrix();
@@ -216,7 +221,7 @@ export function buildCity(scene) {
   trees.raycast = function () {};
   for (let i = 0; i < 40; i += 1) {
     const a = (i / 40) * Math.PI * 2;
-    dummy.position.set(Math.cos(a) * 55, -34.2, Math.sin(a) * 55);
+    dummy.position.set(Math.cos(a) * 16.5, -0.15, Math.sin(a) * 16.5);
     dummy.scale.set(1, 1, 1);
     dummy.rotation.set(0, 0, 0);
     dummy.updateMatrix();
@@ -269,8 +274,14 @@ export function buildCity(scene) {
         dummy.scale.set(0.01, 0.01, 0.01);
         dummy.rotation.set(0, 0, 0);
       } else {
-        dummy.position.set(horizontal ? along : lane * 14, -35.5, horizontal ? lane * 14 : along);
-        dummy.rotation.set(0, horizontal ? 0 : Math.PI / 2, 0);
+        const road = i % 4;
+        const span = ((along + 40) % 80) - 40;
+        const pos = road === 0 ? [span, 22]
+          : road === 1 ? [span, -22]
+            : road === 2 ? [22, span]
+              : [-22, span];
+        dummy.position.set(pos[0], -0.28, pos[1]);
+        dummy.rotation.set(0, road < 2 ? 0 : Math.PI / 2, 0);
         dummy.scale.set(1, 1, 1);
       }
       dummy.updateMatrix();
@@ -285,6 +296,7 @@ export function buildCity(scene) {
     }
     cars.instanceMatrix.needsUpdate = true;
     headlights.instanceMatrix.needsUpdate = true;
+    river.position.y = -0.72 + Math.sin(time * 1.4) * 0.035;
   }
-  return { setNight: setNight, setQuality: setQuality, update: update, group: group };
+  return { setNight: setNight, setQuality: setQuality, update: update, group: group, water: riverMat };
 }

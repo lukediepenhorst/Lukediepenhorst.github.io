@@ -1473,7 +1473,7 @@ export function buildOffice(scene, bots, options) {
   const towerDummy = new THREE.Object3D();
   nearTowers.forEach((spec, i) => {
     const h = spec[4];
-    const base = -12;
+    const base = -0.85;
     const matIndex = spec[5];
     towerDummy.position.set(spec[0], base + h / 2, spec[1]);
     towerDummy.scale.set(spec[2], h, spec[3]);

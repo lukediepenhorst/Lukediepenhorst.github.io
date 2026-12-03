@@ -29,8 +29,8 @@ import { applyBrandToPage } from "./brand.js";
 const MAX_PIXEL_RATIO = 2;
 
 const HOME = {
-  wide: { fov: 34, pos: [18, 17.5, 24], target: [-1.2, 0.5, 0.4] },
-  narrow: { fov: 52, pos: [12, 22, 30], target: [-0.4, 0.4, 0.6] },
+  wide: { fov: 42, pos: [24, 34, 36], target: [0, 0.4, 1] },
+  narrow: { fov: 50, pos: [14, 40, 38], target: [0, 0.5, 1] },
 };
 
 const STATUS_SPEED = {
@@ -130,7 +130,7 @@ function startScene(botInfos) {
   controls.zoomSpeed = 0.85;
   controls.panSpeed = 0.7;
   controls.minDistance = 3.2;
-  controls.maxDistance = 48;
+  controls.maxDistance = 80;
   controls.minPolarAngle = 0.08;
   controls.maxPolarAngle = Math.PI / 2 - 0.08;
   controls.mouseButtons = {
@@ -188,6 +188,7 @@ function startScene(botInfos) {
   if (envMap) {
     office.gloss.material.envMap = envMap;
     extra.glosses.forEach((mesh) => { mesh.material.envMap = envMap; });
+    if (city.water) city.water.envMap = envMap;
   }
   const staff = createStaff(scene);
   const ceo = createCeo(scene);
@@ -1137,7 +1138,7 @@ function startScene(botInfos) {
         smoothTime += raw;
         slowTime = Math.max(0, slowTime - raw);
       }
-      if (quality === "high" && slowTime > 1.6) {
+      if (quality === "high" && qualityLock !== "high" && slowTime > 1.6) {
         quality = "low";
         office.setQuality("low");
         extra.setQuality("low");
@@ -1342,6 +1343,14 @@ function startScene(botInfos) {
     ready: true,
     pathsOk: office.pathsOk,
     pathErrors: office.pathErrors,
+    forceQuality: function (level) {
+      qualityLock = level;
+      quality = level === "low" ? "low" : "high";
+      office.setQuality(quality);
+      extra.setQuality(quality);
+      city.setQuality(quality);
+      staff.setQuality(quality);
+    },
     stats: function () {
       return {
         calls: renderer.info.render.calls,
