@@ -743,10 +743,15 @@ function startScene(botInfos) {
     if (crew.setActiveFloor) crew.setActiveFloor(next, floor ? floor.stations : null);
     else crew.setVisible(next === 42);
     staff.show(next);
-    if (ceoOn) ceo.place(0.2, next === 44 ? 1.2 : next === 0 ? 4.6 : 5.6);
+    // Open spots with a clear view. The lab used to drop you on the black VR mat.
+    const stand = next === 44 ? [0.2, 3.8]
+      : next === 0 ? [0.6, 9.2]
+        : next === 43 ? [-3.6, 6.8]
+          : [1.4, 7.4];
+    if (ceoOn) ceo.place(stand[0], stand[1]);
     if (walkOn) {
-      walker.x = 0.2;
-      walker.z = next === 44 ? 1.2 : next === 0 ? 4.6 : 5.6;
+      walker.x = stand[0];
+      walker.z = stand[1];
     }
     document.querySelectorAll("#floor-switch button").forEach((button) => {
       button.setAttribute("aria-pressed", Number(button.dataset.floor) === next ? "true" : "false");

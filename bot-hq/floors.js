@@ -350,6 +350,64 @@ function buildKind(kind) {
   else if (sales) furnishSales();
   else if (lab) furnishLab();
   else furnishPent();
+  dressFloor();
+
+  function dressFloor() {
+    // Perimeter lights and plants. Kept off the spawn aisle (x near 0, z 4 to 9).
+    for (let i = 0; i < 20; i += 1) {
+      const x = -8.4 + (i % 10) * 1.85;
+      const z = i < 10 ? -6.9 : 10.8;
+      if (Math.abs(x) < 1.8 && z > 8) continue;
+      sphere(lit, i % 2 ? "#2f6f4e" : "#3d8a52", 0.32, x, 0.62, z);
+      sphere(lit, "#1d4d32", 0.18, x + 0.12, 0.78, z);
+      cyl(lit, "#6b4a32", 0.1, 0.12, 0.22, x, 0.12, z, 8);
+      sphere(glow, accent, 0.07, x, 2.15, z > 0 ? 7.2 : -5.8);
+    }
+    for (let i = 0; i < 16; i += 1) {
+      sphere(glow, accent, 0.06, -7.2 + i * 0.95, 2.28, i % 2 ? 1.2 : -2.4);
+    }
+    if (lobby) {
+      cyl(lit, "#d5dde6", 1.1, 1.1, 0.22, 3.6, 0.28, -4.4, 16);
+      cyl(glow, "#7eb8d4", 0.72, 0.72, 0.06, 3.6, 0.42, -4.4, 16);
+      sphere(lit, "#e7f6ff", 0.22, 3.6, 0.7, -4.4);
+      box(lit, "#1c1612", 2.2, 0.9, 0.08, -9.7, 1.6, 2);
+      box(glow, "#ffb15a", 1.8, 0.08, 0.02, -9.64, 1.85, 2);
+      [-7.2, -5.4, 7.2, 8.4].forEach((x) => {
+        cyl(lit, "#f4efe6", 0.16, 0.16, 1.6, x, 0.8, 7.4, 8);
+        box(glow, "#fff1c9", 0.28, 0.08, 0.28, x, 1.65, 7.4);
+      });
+    } else if (sales) {
+      for (let i = 0; i < 12; i += 1) {
+        const x = -6 + (i % 6) * 1.5;
+        const z = i < 6 ? 6.6 : 7.5;
+        box(lit, "#10161e", 0.7, 0.42, 0.05, x, 1.15, z);
+        box(glow, accent, 0.58, 0.3, 0.02, x, 1.15, z + 0.04);
+        cyl(lit, "#1c2430", 0.16, 0.16, 0.55, x, 0.35, z + 0.45, 8);
+      }
+      box(lit, "#15202c", 3.2, 1.4, 0.08, 8.6, 1.3, 2);
+      for (let i = 0; i < 8; i += 1) box(glow, i % 2 ? "#ffb15a" : "#3ddecb", 0.35, 0.7 - i * 0.06, 0.04, 8.55, 0.7 + (i % 4) * 0.22, 2.1);
+    } else if (lab) {
+      for (let i = 0; i < 10; i += 1) {
+        box(lit, "#2c3440", 0.55, 0.35, 0.4, -7.4 + (i % 5) * 1.1, 0.3, i < 5 ? 8.2 : 9.1);
+        box(glow, "#7ee0ff", 0.28, 0.08, 0.28, -7.4 + (i % 5) * 1.1, 0.52, i < 5 ? 8.2 : 9.1);
+        box(lit, i % 2 ? "#ffb15a" : "#c5d0dc", 0.06, 0.2, 0.06, -7.2 + i * 0.35, 0.55, 7.2);
+      }
+      box(lit, "#10161e", 3.4, 1.2, 0.06, -7.2, 1.45, 9.55);
+      box(glow, "#7ee0ff", 3, 0.9, 0.02, -7.2, 1.45, 9.6);
+    } else {
+      // Juice and coffee. No alcohol.
+      box(lit, "#5c3b2a", 2.6, 0.9, 0.7, 7.4, 0.5, 3.4);
+      box(glow, "#fff1c9", 2.2, 0.06, 0.06, 7.4, 0.98, 3.75);
+      box(lit, "#f7f3ea", 0.45, 0.55, 0.35, 6.6, 1.15, 3.4);
+      sphere(lit, "#e07a3a", 0.12, 6.5, 1.35, 3.55);
+      sphere(lit, "#f4efe6", 0.1, 6.75, 1.32, 3.3);
+      sphere(lit, "#c4554a", 0.1, 6.4, 1.28, 3.35);
+      [-0.7, 0, 0.7].forEach((dx) => cyl(lit, "#1c1612", 0.14, 0.14, 0.62, 7.4 + dx, 0.36, 2.55, 10));
+      box(lit, "#1c1612", 1.4, 0.7, 0.06, 7.4, 1.5, 3.85);
+      box(glow, "#ffb15a", 1.1, 0.4, 0.02, 7.4, 1.5, 3.9);
+      block(6.2, 3.0, 8.6, 3.85);
+    }
+  }
 
   function chairAt(x, z, seat, back) {
     box(lit, seat, 0.46, 0.08, 0.46, x, 0.42, z);
