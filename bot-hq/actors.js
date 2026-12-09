@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { BRAND } from "./brand.js";
+import { buildField, patrolLoop, roomPoint } from "./nav.js";
+import { addHead, addHover, handMesh, limbMesh, makeMaterials, sharedParts } from "./rig.js";
 
 /*
   The nine bots: a simple skeleton, a walk/sit/type pose, and a to-do list.
@@ -202,6 +204,7 @@ export function createCrew(scene, office, bots, options) {
     mesh.frustumCulled = false;
     mesh.raycast = function () {};
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.visible = false;
     scene.add(mesh);
     return { mesh: mesh, anchors: [] };
   }
@@ -303,13 +306,17 @@ export function createCrew(scene, office, bots, options) {
 
   const crew = [];
 
-  function addBone(parent, x, y, z, length, bucket) {
+  function addBone(parent, x, y, z, length, bucket, mesh) {
     const pivot = new THREE.Group();
     pivot.position.set(x, y, z);
     parent.add(pivot);
     const anchor = new THREE.Object3D();
     anchor.position.y = -length / 2;
     pivot.add(anchor);
+    if (mesh) {
+      mesh.position.y = -length / 2;
+      pivot.add(mesh);
+    }
     bucket.anchors.push(anchor);
     return pivot;
   }
@@ -404,37 +411,35 @@ export function createCrew(scene, office, bots, options) {
 
     const group = new THREE.Group();
     group.name = info.id;
+    const rigMats = makeMaterials(info.accent);
+    const hover = addHover(group, rigMats);
     const pelvis = new THREE.Group();
     group.add(pelvis);
 
-    const torso = new THREE.Mesh(geos.torso, mat);
-    torso.position.y = HIP_Y + 0.22;
+    const torso = new THREE.Mesh(sharedParts().torso, rigMats.body);
+    torso.position.y = HIP_Y + 0.28;
+    torso.raycast = function () {};
     pelvis.add(torso);
 
-    const head = new THREE.Group();
-    head.position.y = HIP_Y + 0.58;
-    const headMesh = new THREE.Mesh(geos.head, mat);
-    const eyes = new THREE.Mesh(geos.eye, eyeMat);
-    eyes.position.set(0, 0.04, 0.16);
-    const mouth = new THREE.Mesh(
-      new THREE.BoxGeometry(0.1, 0.025, 0.01),
-      new THREE.MeshBasicMaterial({ color: 0x1c1612 })
-    );
-    mouth.position.set(0, -0.07, 0.16);
-    head.add(headMesh, eyes, mouth);
-    pelvis.add(head);
+    const faced = addHead(pelvis, rigMats, HIP_Y + 0.72);
+    const head = faced.head;
+    const eyes = faced.screen;
+    const mouth = faced.screen;
     const prop = propFor(info.id, info.accent);
     const propOnHead = info.id === "business-lab" || info.id === "opportunity-scout" || info.id === "texts";
     (propOnHead ? head : torso).add(prop);
 
-    const hipL = addBone(pelvis, -0.1, HIP_Y, 0, THIGH, thighs);
-    const kneeL = addBone(hipL, 0, -THIGH, 0, SHIN, shins);
-    const hipR = addBone(pelvis, 0.1, HIP_Y, 0, THIGH, thighs);
-    const kneeR = addBone(hipR, 0, -THIGH, 0, SHIN, shins);
-    const shoulderL = addBone(pelvis, -0.24, HIP_Y + 0.36, 0, UPPER, uppers);
-    const elbowL = addBone(shoulderL, 0, -UPPER, 0, FORE, fores);
-    const shoulderR = addBone(pelvis, 0.24, HIP_Y + 0.36, 0, UPPER, uppers);
-    const elbowR = addBone(shoulderR, 0, -UPPER, 0, FORE, fores);
+    const hipL = addBone(pelvis, -0.1, HIP_Y, 0, THIGH, thighs, limbMesh("thigh", rigMats.dark));
+    const kneeL = addBone(hipL, 0, -THIGH, 0, SHIN, shins, limbMesh("shin", rigMats.metal));
+    const hipR = addBone(pelvis, 0.1, HIP_Y, 0, THIGH, thighs, limbMesh("thigh", rigMats.dark));
+    const kneeR = addBone(hipR, 0, -THIGH, 0, SHIN, shins, limbMesh("shin", rigMats.metal));
+    const shoulderL = addBone(pelvis, -0.22, HIP_Y + 0.42, 0, UPPER, uppers, limbMesh("upper", rigMats.body));
+    const elbowL = addBone(shoulderL, 0, -UPPER, 0, FORE, fores, limbMesh("fore", rigMats.metal));
+    const shoulderR = addBone(pelvis, 0.22, HIP_Y + 0.42, 0, UPPER, uppers, limbMesh("upper", rigMats.body));
+    const elbowR = addBone(shoulderR, 0, -UPPER, 0, FORE, fores, limbMesh("fore", rigMats.metal));
+    elbowL.add(handMesh(rigMats.dark));
+    const rightHand = handMesh(rigMats.dark);
+    elbowR.add(rightHand);
     shoulderL.rotation.z = 0.22;
     shoulderR.rotation.z = -0.22;
 
@@ -549,6 +554,9 @@ export function createCrew(scene, office, bots, options) {
       phrase: "",
       eyes: eyes,
       mouth: mouth,
+      faceScreen: faced.face,
+      hover: hover,
+      rigMats: rigMats,
       nod: 0,
       homeFloor: Object.prototype.hasOwnProperty.call(HOME_FLOOR, info.id) ? HOME_FLOOR[info.id] : 42,
       parked: false,
@@ -1085,10 +1093,24 @@ export function createCrew(scene, office, bots, options) {
     }
     bot.head.rotation.y += (lookY - bot.head.rotation.y) * Math.min(1, dt * 4);
     bot.head.rotation.x += (lookX - bot.head.rotation.x) * Math.min(1, dt * 4);
-    if (bot.eyes && !reduce) {
-      const blink = Math.sin(t * 0.85 + bot.phase0) > 0.96 ? 0.12 : 1;
-      bot.eyes.scale.y = blink;
-      bot.eyes.position.x = Math.sin(t * 0.35 + bot.phase0) * 0.03;
+    if (bot.faceScreen && !reduce) {
+      const blink = Math.sin(t * 0.85 + bot.phase0) > 0.97;
+      const talk = bot.mode === "walk" && Math.sin(t * 6 + bot.phase0) > 0.4;
+      if (blink !== bot.faceBlink || talk !== bot.faceTalk) {
+        bot.faceBlink = blink;
+        bot.faceTalk = talk;
+        bot.faceScreen.draw(blink, talk);
+      }
+    }
+    if (bot.hover) bot.hover.position.y = Math.sin(t * 2.2 + bot.phase0) * 0.02;
+    if (bot.dance > 0) {
+      bot.dance -= dt;
+      const kick = Math.sin(t * 9 + bot.phase0);
+      bot.shoulderL.rotation.z = 0.9 + kick * 0.6;
+      bot.shoulderR.rotation.z = -0.9 - kick * 0.6;
+      bot.hipL.rotation.x = kick * 0.5;
+      bot.hipR.rotation.x = -kick * 0.5;
+      bot.group.rotation.y += dt * 1.4;
     }
     if (bot.mouth) {
       const happy = bot.status === "Done" || bot.wave > 0 || pose === "celebrate";
@@ -1170,6 +1192,10 @@ export function createCrew(scene, office, bots, options) {
         shadowMesh.setMatrixAt(i, shadowDummy.matrix);
         continue;
       }
+      if (bot.follow && activeBlocked && t > (bot.followAt || 0)) {
+        bot.followAt = t + 0.8;
+        routeTo(bot, followPoint.x, followPoint.z);
+      }
       if (bot.mode === "walk") stepWalk(bot, dt);
       else stepAct(bot, dt);
       applyPose(bot, t, dt);
@@ -1204,11 +1230,36 @@ export function createCrew(scene, office, bots, options) {
   const BOARD = { x0: 1.2, z0: -7.8, x1: 9.6, z1: -2.6 };
 
   let activeFloor = 42;
+  let activeBlocked = null;
+  const fields = new Map();
+  const stationBook = new Map();
+  let followPoint = { x: 0, z: 4 };
+  let followTick = 0;
 
-  function setActiveFloor(id, stations) {
+  function fieldFor(id, blocked) {
+    if (!blocked) return null;
+    if (!fields.has(id)) {
+      fields.set(id, buildField((x, z) => !!blocked(x, z)));
+    }
+    return fields.get(id);
+  }
+
+  function routeTo(bot, x, z) {
+    const field = fieldFor(bot.visitFloor != null ? bot.visitFloor : activeFloor, activeBlocked);
+    bot.path = field ? field.route(bot.x, bot.z, x, z) : [{ x: x, z: z }];
+    bot.mode = "walk";
+    bot.queue = [];
+    bot.dance = 0;
+    bot.sit = 0;
+  }
+
+  function setActiveFloor(id, stations, blocked) {
     activeFloor = id;
+    if (blocked) activeBlocked = blocked;
+    if (stations) stationBook.set(id, stations);
     crew.forEach((bot) => {
-      const here = bot.homeFloor === id;
+      const showing = bot.visitFloor != null ? bot.visitFloor : bot.homeFloor;
+      const here = showing === id;
       bot.group.visible = here;
       if (!here) return;
       if (id === 42) {
@@ -1221,24 +1272,23 @@ export function createCrew(scene, office, bots, options) {
       }
       const spot = stations && stations[bot.id];
       if (!spot) return;
-      const loop = [
-        { x: spot.x, z: spot.z },
-        { x: spot.x, z: Math.min(10.2, spot.z + 3.2) },
-        { x: Math.max(-6, Math.min(6, spot.x + 2.4)), z: Math.min(10.2, spot.z + 3.2) },
-        { x: spot.x, z: spot.z },
-      ];
+      const blockedFn = activeBlocked || function () { return ""; };
+      const loop = patrolLoop((x, z) => !!blockedFn(x, z), spot);
+      const field = fieldFor(id, blockedFn);
       bot.parked = false;
       bot.queue = [];
       bot.patrol = loop;
       bot.patrolI = 0;
-      bot.x = spot.x;
-      bot.z = spot.z;
-      bot.path = [{ x: loop[1].x, z: loop[1].z }];
+      const start = bot.goal ? roomPoint(id, "door") : spot;
+      bot.x = start.x;
+      bot.z = start.z;
+      const goal = bot.goal || loop[Math.min(1, loop.length - 1)];
+      bot.goal = null;
+      bot.path = field ? field.route(start.x, start.z, goal.x, goal.z) : [{ x: goal.x, z: goal.z }];
       bot.mode = "walk";
-      bot.speed = bot.speed || 1.1;
       bot.face = spot.face;
       bot.sit = 0;
-      bot.group.position.set(spot.x, 0.035, spot.z);
+      bot.group.position.set(start.x, 0.12, start.z);
     });
     const any = crew.some((bot) => bot.group.visible);
     groupVisible = any;
@@ -1248,6 +1298,75 @@ export function createCrew(scene, office, bots, options) {
       bubbles.forEach((sprite) => { sprite.visible = false; });
       phraseSprites.forEach((sprite) => { sprite.visible = false; });
     }
+  }
+
+  function command(id, order) {
+    const bot = get(id);
+    if (!bot) return "I can't find that bot.";
+    const destFloor = order.floor != null ? order.floor : (bot.visitFloor != null ? bot.visitFloor : bot.homeFloor);
+    if (order.type === "wave") {
+      bot.wave = 2.6;
+      bot.dance = 0;
+      bot.greetYaw = bot.group.rotation.y;
+      return "Waving.";
+    }
+    if (order.type === "dance") {
+      bot.dance = 3.6;
+      bot.follow = false;
+      bot.path = [];
+      bot.mode = "act";
+      return "Dancing. This is a little simulation, not a real assistant.";
+    }
+    if (order.type === "stop") {
+      bot.follow = false;
+      bot.patrol = null;
+      bot.path = [];
+      bot.dance = 0;
+      bot.mode = "act";
+      return "Stopped.";
+    }
+    if (order.type === "follow") {
+      bot.follow = true;
+      bot.patrol = null;
+      bot.visitFloor = order.floor != null ? order.floor : activeFloor;
+      return "Following you.";
+    }
+    if (order.type === "come") {
+      bot.follow = false;
+      bot.patrol = null;
+      if (order.floor != null && order.floor !== activeFloor) {
+        bot.visitFloor = order.floor;
+        bot.goal = { x: order.x, z: order.z };
+        return "On my way over. I'll ride the elevator.";
+      }
+      routeTo(bot, order.x, order.z);
+      return "Coming over.";
+    }
+    if (order.type === "desk" || order.type === "work") {
+      bot.follow = false;
+      bot.visitFloor = null;
+      const book = stationBook.get(bot.homeFloor);
+      const spot = book && book[bot.id] ? book[bot.id] : roomPoint(bot.homeFloor, "door");
+      if (bot.homeFloor !== activeFloor) {
+        bot.goal = { x: spot.x, z: spot.z };
+        return "Back to my desk. Elevator first.";
+      }
+      routeTo(bot, spot.x, spot.z);
+      bot.patrol = patrolLoop(activeBlocked || function () { return ""; }, spot);
+      return "Back to work.";
+    }
+    if (order.type === "floor" || order.type === "room") {
+      bot.follow = false;
+      const point = order.point || roomPoint(destFloor, order.room || "door");
+      bot.visitFloor = destFloor === bot.homeFloor ? null : destFloor;
+      if ((bot.visitFloor != null ? bot.visitFloor : bot.homeFloor) !== activeFloor) {
+        bot.goal = point;
+        return "Heading there. I'll take the elevator.";
+      }
+      routeTo(bot, point.x, point.z);
+      return "Walking there.";
+    }
+    return "Try wave, dance, follow, come here, or a floor like 41 or the lobby.";
   }
 
   function setVisible(on) {
@@ -1329,6 +1448,16 @@ export function createCrew(scene, office, bots, options) {
     snapshot: snapshot,
     setVisible: setVisible,
     setActiveFloor: setActiveFloor,
+    command: command,
+    setFollowPoint: function (x, z) { followPoint = { x: x, z: z }; },
+    setQuality: function (level) {
+      const low = level === "low";
+      crew.forEach((bot) => {
+        bot.group.traverse((obj) => {
+          if (obj.name === "hover-extra" || obj.name === "hand-extra") obj.visible = !low;
+        });
+      });
+    },
     playTask: playTask,
     greet: greet,
     lastPhrase: function () { return lastPhrase; },

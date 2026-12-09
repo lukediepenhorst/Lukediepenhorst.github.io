@@ -5,6 +5,7 @@ import { buildOffice } from "./office.js";
 import { buildExtraFloors } from "./floors.js";
 import { buildCity } from "./city.js";
 import { createCrew } from "./actors.js";
+import { mountChat, orderFromParse } from "./chat.js";
 import { createStaff } from "./staff.js";
 import { createCeo } from "./ceo.js";
 import { createAudio } from "./audio.js";
@@ -177,6 +178,23 @@ function startScene(botInfos) {
     screen.speed = bot ? STATUS_SPEED[bot.status] || 1.6 : 1.6;
   });
   const crew = createCrew(scene, office, botInfos, { reduceMotion: reduce });
+  const chatUi = mountChat(document.body);
+  chatUi.setHandler((bot, order) => {
+    const here = {
+      floor: floorId,
+      x: ceoOn ? ceo.state.x : walkOn ? walker.x : controls.target.x,
+      z: ceoOn ? ceo.state.z : walkOn ? walker.z : controls.target.z,
+    };
+    const full = orderFromParse(order, here);
+    if (crew.command) crew.command(bot.id, full);
+    if ((full.type === "floor" || full.type === "room" || full.type === "come" || full.type === "follow") && full.floor != null && full.floor !== floorId) {
+      setFloor(full.floor);
+    }
+    if (full.type === "desk" || full.type === "work") {
+      const home = crew.bots.find((item) => item.id === bot.id);
+      if (home && home.homeFloor !== floorId) setFloor(home.homeFloor);
+    }
+  });
   const extra = buildExtraFloors(scene);
   const city = buildCity(scene);
   if (extra.setCalm) extra.setCalm(reduce);
@@ -452,7 +470,11 @@ function startScene(botInfos) {
       }
       node = node.parent;
     }
-    if (id && window.BotHQ) window.BotHQ.select(id);
+    if (id && window.BotHQ) {
+      window.BotHQ.select(id);
+      const info = botInfos.find((item) => item.id === id);
+      if (info && chatUi) chatUi.open(info);
+    }
   });
   renderer.domElement.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse") return;
@@ -741,7 +763,8 @@ function startScene(botInfos) {
     office.interior.visible = next === 42;
     extra.show(next);
     const floor = extra.active(next);
-    if (crew.setActiveFloor) crew.setActiveFloor(next, floor ? floor.stations : null);
+    const blocked = next === 42 ? office.pointBlocked : (floor ? floor.pointBlocked : null);
+    if (crew.setActiveFloor) crew.setActiveFloor(next, floor ? floor.stations : null, blocked);
     else crew.setVisible(next === 42);
     staff.show(next);
     // Open spots with a clear view. The lab used to drop you on the black VR mat.
@@ -1144,6 +1167,7 @@ function startScene(botInfos) {
         extra.setQuality("low");
         city.setQuality("low");
         staff.setQuality("low");
+      if (crew.setQuality) crew.setQuality("low");
         sun.castShadow = false;
         renderer.shadowMap.enabled = false;
         if (intro) endIntro(false);
@@ -1154,6 +1178,7 @@ function startScene(botInfos) {
         extra.setQuality("high");
         city.setQuality("high");
         staff.setQuality("high");
+      if (crew.setQuality) crew.setQuality("high");
         sun.castShadow = true;
         renderer.shadowMap.enabled = true;
         slowTime = 0;
@@ -1163,6 +1188,8 @@ function startScene(botInfos) {
     office.update(t);
     extra.update(t);
     city.update(t);
+    const followAt = ceoOn ? ceo.state : walkOn ? walker : { x: controls.target.x, z: controls.target.z };
+    if (crew.setFollowPoint) crew.setFollowPoint(followAt.x, followAt.z);
     crew.update(dt, t);
     staff.update(t);
     audio.update(dt);
@@ -1350,6 +1377,7 @@ function startScene(botInfos) {
       extra.setQuality(quality);
       city.setQuality(quality);
       staff.setQuality(quality);
+      if (crew.setQuality) crew.setQuality(quality);
     },
     stats: function () {
       return {

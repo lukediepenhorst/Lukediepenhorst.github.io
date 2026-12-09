@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { BRAND } from "./brand.js";
+import { addDistrict } from "./districts.js";
 
 /*
   Floors other than 42. Only the active interior is visible.
@@ -351,6 +352,7 @@ function buildKind(kind) {
   else if (lab) furnishLab();
   else furnishPent();
   dressFloor();
+  addDistrict(kind, lit, glow);
 
   function dressFloor() {
     // Perimeter lights and plants. Kept off the spawn aisle (x near 0, z 4 to 9).
