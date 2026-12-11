@@ -1,22 +1,9 @@
 {
   "updatedAt": "2026-12-11T21:00:00.000Z",
-  "replies": [
-    {
-      "id": "sample-welcome",
-      "text": "Sample reply from the chief. Replace feed.json with a real feed when you have one. Send a message or a task from the box below.",
-      "at": "2026-12-11T21:00:00.000Z"
-    }
-  ],
-  "tasks": [
-    {
-      "id": "sample-task",
-      "title": "Sample task from the chief",
-      "status": "open",
-      "updatedAt": "2026-12-11T21:00:00.000Z"
-    }
-  ],
+  "replies": [],
+  "tasks": [],
   "brief": {
-    "text": "Sample brief: the feed is a placeholder until it is connected.",
+    "text": "Good evening. Nothing new from your chief, and the day is yours.",
     "at": "2026-12-11T21:00:00.000Z"
   }
 }
