@@ -3,159 +3,277 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="jarvis-build" content="JARVIS-V4-REPLIT-HUD 2026-12-13">
-<meta name="theme-color" content="#03070c">
+<meta name="jarvis-build" content="JARVIS-V5-CLEVAURA-UI 2026-12-13">
+<meta name="theme-color" content="#0c0e14">
 <title>JARVIS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#03070c;--panel:rgba(8,20,31,.74);--line:rgba(79,216,255,.18);--line2:rgba(79,216,255,.38);--cy:#4fd8ff;--cy2:#00e5ff;--am:#ffb347;--am2:#ff8a1f;--tx:#d9f4ff;--dim:#7fa3b5;--bad:#ff5d7a;--ok:#3dffb5;
---hud:'Orbitron',ui-monospace,monospace;--ui:'Rajdhani',system-ui,-apple-system,'Segoe UI',sans-serif;--safe-b:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:500 16px/1.4 var(--ui);-webkit-font-smoothing:antialiased;overflow:hidden}
-button,input,textarea,select{font:inherit;color:inherit}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1200px 700px at 50% -10%,rgba(0,170,255,.12),transparent 60%),radial-gradient(800px 600px at 100% 100%,rgba(255,138,31,.07),transparent 60%),linear-gradient(rgba(79,216,255,.035) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(79,216,255,.035) 1px,transparent 1px) 0 0/44px 44px}
-.app{position:relative;display:grid;grid-template-columns:220px 1fr 330px;grid-template-rows:58px 1fr;height:100%}
-.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(3,9,15,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.brand{display:flex;align-items:center;gap:10px;font:700 15px var(--hud);letter-spacing:.32em;color:var(--cy)}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--am);box-shadow:0 0 10px var(--am)}
-.dot.ok{background:var(--cy2);box-shadow:0 0 10px var(--cy2)}.dot.bad{background:var(--bad);box-shadow:0 0 10px var(--bad)}
-.top .sp{flex:1}.clock{white-space:nowrap;font:600 15px var(--hud);color:var(--cy);letter-spacing:.06em}.clock small{font-size:9px;opacity:.7;margin-left:2px}
-.tbtn{height:34px;padding:0 14px;border:1px solid var(--line2);background:rgba(79,216,255,.05);color:var(--cy);font:700 11px var(--hud);letter-spacing:.14em;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-.tbtn:hover{background:rgba(79,216,255,.14)}.tbtn.am{color:var(--am);border-color:rgba(255,179,71,.45)}
-.side{border-right:1px solid var(--line);padding:18px 0;display:flex;flex-direction:column;gap:2px;background:rgba(3,9,15,.45)}
-.nav{display:flex;align-items:center;gap:12px;padding:11px 20px;border-left:3px solid transparent;color:var(--dim);font:700 12px var(--hud);letter-spacing:.16em;cursor:pointer;background:none;border-top:0;border-right:0;border-bottom:0;text-align:left;width:100%;transition:.2s}
-.nav svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
-.nav:hover{color:var(--tx);background:rgba(79,216,255,.05)}.nav.on{color:var(--cy);border-left-color:var(--cy);background:linear-gradient(90deg,rgba(79,216,255,.13),transparent)}
-.nav .bdg{margin-left:auto;font-size:10px;color:var(--am);border:1px solid rgba(255,179,71,.4);padding:1px 6px;min-width:20px;text-align:center}
-.side .foot{margin-top:auto;padding:14px 20px;color:var(--dim);font-size:12.5px;line-height:1.5}
-.main{position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.view{flex:1;overflow-y:auto;padding:22px 26px 26px;scroll-behavior:smooth}.view::-webkit-scrollbar,.right::-webkit-scrollbar{width:6px}.view::-webkit-scrollbar-thumb,.right::-webkit-scrollbar-thumb{background:var(--line2)}
-.right{border-left:1px solid var(--line);padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;background:rgba(3,9,15,.35)}
-.card{position:relative;background:var(--panel);border:1px solid var(--line);padding:16px 16px 14px}
-.card:before,.card:after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--cy);opacity:.8}
-.card:before{top:-1px;left:-1px;border-right:0;border-bottom:0}.card:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-.lbl{font:700 10.5px var(--hud);letter-spacing:.22em;color:var(--am);margin-bottom:10px;text-transform:uppercase}
-h1.vt{font:700 20px var(--hud);letter-spacing:.16em;color:var(--cy);margin:0 0 4px}.sub{color:var(--dim);margin:0 0 18px}
-.big{font:700 34px var(--hud);color:var(--cy);letter-spacing:.04em;text-shadow:0 0 18px rgba(79,216,255,.35)}
-.greet{font-size:23px;font-weight:700;margin-top:4px}.muted{color:var(--dim)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.stat{border:1px solid var(--line);padding:9px 4px;text-align:center;background:rgba(0,0,0,.2)}.stat b{display:block;font:700 20px var(--hud);color:var(--am)}.stat span{font:600 9.5px var(--hud);letter-spacing:.14em;color:var(--dim)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{padding:9px 14px;border:1px solid var(--line2);background:rgba(79,216,255,.06);color:var(--cy);font:700 11px var(--hud);letter-spacing:.12em;cursor:pointer;transition:.15s}
-.btn:hover{background:rgba(79,216,255,.16)}.btn.am{color:var(--am);border-color:rgba(255,179,71,.5);background:rgba(255,179,71,.06)}.btn.red{color:var(--bad);border-color:rgba(255,93,122,.5);background:none}
-.inp{width:100%;padding:11px 13px;background:rgba(1,6,10,.75);border:1px solid var(--line2);outline:none;color:var(--tx)}.inp:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(79,216,255,.12)}
-.hero{display:flex;flex-direction:column;align-items:center;padding:6px 0 4px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:2px 0 18px}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.tile{cursor:pointer}.tile b{font:700 26px var(--hud);color:var(--cy)}.tile .lbl{margin:0 0 6px}
-/* reactor */
-.reactor{position:relative;width:250px;height:250px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%;outline:none}
-.reactor svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.reactor .r1{transform-origin:100px 100px;animation:spin 36s linear infinite}.reactor .r2{transform-origin:100px 100px;animation:spin 22s linear infinite reverse}.reactor .r3{transform-origin:100px 100px;animation:spin 14s linear infinite}
-.core{position:absolute;left:50%;top:50%;width:31%;height:31%;margin:-15.5% 0 0 -15.5%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff 0 18%,#ffd18a 30%,#ff9a2e 58%,#d65a00 100%);box-shadow:0 0 30px 6px rgba(255,150,40,.55),0 0 80px 18px rgba(255,120,20,.22),inset 0 0 12px rgba(255,255,255,.6);animation:breathe 4s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font:700 13px var(--hud);color:#3a1600}
-.reactor.listening .core{background:radial-gradient(circle,#fff 0 20%,#aef3ff 34%,#2fd2ff 62%,#0077b8 100%);box-shadow:0 0 34px 8px rgba(47,210,255,.6),0 0 90px 22px rgba(0,180,255,.25);animation:breathe 1.3s ease-in-out infinite}
-.reactor.listening .r3,.reactor.listening .r2{animation-duration:5s}
-.reactor.thinking .r1{animation-duration:3s}.reactor.thinking .r2{animation-duration:2s}.reactor.thinking .r3{animation-duration:1.2s}.reactor.thinking .core{animation:breathe .7s ease-in-out infinite}
-.reactor.speaking .core{animation:talk .45s ease-in-out infinite alternate}
-.reactor .halo{position:absolute;inset:-6%;border-radius:50%;border:2px solid rgba(79,216,255,.0);pointer-events:none}
-.reactor.listening .halo{animation:ping 1.6s ease-out infinite;border-color:rgba(79,216,255,.55)}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{50%{transform:scale(1.07);filter:brightness(1.15)}}@keyframes talk{from{transform:scale(.96)}to{transform:scale(1.12);filter:brightness(1.25)}}@keyframes ping{from{transform:scale(.85);opacity:1}to{transform:scale(1.25);opacity:0}}
-.rstat{margin-top:10px;font:700 11px var(--hud);letter-spacing:.24em;color:var(--cy);min-height:16px;text-align:center}
-.interim{min-height:22px;color:var(--tx);opacity:.85;font-size:17px;text-align:center;max-width:560px;margin:4px auto 6px}
-/* chat */
-.chat{display:flex;flex-direction:column;gap:9px}.card #chatBox{max-height:360px;overflow-y:auto;padding-right:4px}
-.msg{max-width:78%;padding:9px 13px;border-left:2px solid var(--cy);background:rgba(8,22,34,.85);animation:in .25s ease-out;white-space:pre-wrap;word-wrap:break-word}
-.msg .who{font:700 9.5px var(--hud);letter-spacing:.2em;color:var(--cy);margin-bottom:3px}
-.msg.me{align-self:flex-end;border-left:0;border-right:2px solid var(--am);background:rgba(40,24,6,.55)}.msg.me .who{color:var(--am);text-align:right}
-.msg.cos{border-left-color:var(--ok)}.msg.cos .who{color:var(--ok)}
-.msg.err{border-left-color:var(--bad);background:rgba(50,8,16,.6)}.msg.err .who{color:var(--bad)}
-.msg .t{font-size:11px;color:var(--dim);margin-top:4px}.msg .btn{margin-top:8px}
-.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:blink 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}@keyframes in{from{opacity:0;transform:translateY(6px)}}
-.composer{display:flex;gap:8px;padding:12px 18px calc(12px + var(--safe-b));border-top:1px solid var(--line);background:rgba(3,9,15,.8)}
-.composer .inp{flex:1}.mic{width:44px;flex:none;border:1px solid var(--line2);background:rgba(79,216,255,.06);color:var(--cy);cursor:pointer;display:flex;align-items:center;justify-content:center}.mic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}.mic.on{background:var(--cy);color:#02121a}
-/* lists */
-.item{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
-.ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--cy);flex:none;cursor:pointer;background:none;display:flex;align-items:center;justify-content:center;color:#02121a;font-size:13px}.ck.on{background:var(--cy)}
-.item .tt{flex:1;min-width:0}.item.done .tt{text-decoration:line-through;color:var(--dim)}.item .due{font-size:12px;color:var(--am)}
-.x{background:none;border:0;color:var(--dim);cursor:pointer;font-size:18px;padding:2px 6px}.x:hover{color:var(--bad)}
-.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.note{white-space:pre-wrap;min-height:90px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .h{font:700 10px var(--hud);letter-spacing:.14em;color:var(--dim);text-align:center;padding:4px}
-.day{min-height:62px;border:1px solid var(--line);padding:5px 6px;cursor:pointer;background:rgba(0,0,0,.2);font-size:13px;position:relative}.day.o{opacity:.35}.day.td{border-color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}.day.sel{background:rgba(79,216,255,.14);border-color:var(--cy)}
-.day .ds{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}.day .ds i{width:6px;height:6px;border-radius:50%;background:var(--cy)}.day .ds i.t{background:var(--am)}
-.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.set:last-child{border:0}.set .muted{font-size:13px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;z-index:50;padding:10px 16px;background:rgba(6,18,28,.95);border:1px solid var(--line2);color:var(--tx);transition:.3s;pointer-events:none;max-width:90vw}.toast.on{opacity:1;transform:translateX(-50%)}
+
+:root{--bg:#0d0f15;--pan:#141722;--card:#171a25;--card2:#222636;--in:#06080d;--bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.13);--tx:#eef0f7;--mu:#8d92a6;--ac:#5b5ff0;--ac2:#4f46e5;--blue:#3b63e8;--grn:#4cc15b;--red:#e5484d;--pb:#2f5fe0;--pg:#5b7b30;--py:#f2ee3a;--pr:#b4281c;--font:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;color:var(--tx);font:14px/1.45 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;background:#0c0e14}
+body{background:radial-gradient(1100px 560px at 18% 8%,#1a1c28 0,transparent 62%),radial-gradient(900px 700px at 92% 100%,#15173a 0,transparent 58%),#0c0e14}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+svg{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.muted{color:var(--mu)}.sp{flex:1}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:76px 268px minmax(0,1fr);grid-template-rows:58px minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 20px 0 18px;background:rgba(17,20,28,.94);border-bottom:1px solid var(--bd);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font:500 23px/1 var(--font);letter-spacing:.01em}
+.logo{width:34px;height:34px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #cfd2e2;background:linear-gradient(#10131b,#10131b) center/100% 3px no-repeat,linear-gradient(#10131b,#10131b) center/3px 100% no-repeat,conic-gradient(#3b82f6 0 25%,#8b6cf6 0 50%,#1e1b4b 0 75%,#5b5ff0 0 100%)}
+.logo.sm{width:30px;height:30px}
+.clock{color:var(--mu);font-weight:500;margin-right:6px}.clock small{opacity:.6}
+.rbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#090b11;border:1px solid var(--bd2);font-size:17px;color:#e4e6f0;transition:.15s}
+.rbtn:hover{background:#1a1d2a}.rbtn.on{background:var(--ac2);border-color:var(--ac2);color:#fff}
+.avatar{position:relative;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a78bfa);font-weight:700;font-size:14px;color:#fff;display:grid;place-items:center}
+.dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#f5c542;border:2px solid #11141c}.dot.ok{background:var(--grn)}.dot.bad{background:var(--red)}
+.rail{grid-row:2;grid-column:1;display:flex;flex-direction:column;justify-content:space-between;padding:14px 12px 18px;min-height:0}
+.pillg{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;border-radius:30px;background:rgba(21,24,35,.9);border:1px solid var(--bd)}
+.rb{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#e8eaf3;transition:.15s}
+.rb:hover{background:rgba(255,255,255,.07)}.rb.on{background:var(--ac2);color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.5)}
+.bdg{position:absolute;top:2px;right:0;min-width:16px;height:16px;border-radius:8px;background:var(--ac);color:#fff;font:700 10px/16px var(--font);text-align:center;padding:0 4px}
+.side{grid-row:2;grid-column:2;margin:14px 0 18px;padding:16px 14px;border-radius:26px;background:var(--pan);border:1px solid var(--bd);overflow-y:auto;overflow-x:hidden;min-height:0}
+.pri{width:100%;height:46px;border-radius:16px;background:var(--blue);color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:12px;transition:.15s;box-shadow:0 6px 18px rgba(59,99,232,.28)}
+.pri:hover{filter:brightness(1.1)}
+.sec{width:100%;height:46px;border-radius:16px;background:#05070c;border:1px solid var(--bd2);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.sec:hover{background:#0d1018}
+.srch{display:flex;align-items:center;gap:10px;height:44px;margin-top:12px;border-radius:16px;background:#05070c;border:1px solid var(--bd2);padding:0 14px;color:var(--mu);font-size:16px}
+.srch input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:14.5px;color:var(--tx)}.srch input::placeholder{color:var(--mu)}
+.sh{font-weight:700;font-size:16px;margin:20px 0 10px}
+.chk{display:flex;align-items:center;gap:10px;height:34px;width:100%;text-align:left;font-size:15px}
+.cb{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--ac2);font-size:13px;color:#fff;flex:none}.cb.on{background:var(--ac2)}
+.cd{width:13px;height:13px;border-radius:50%;flex:none}
+.c-ev{background:#3b63e8}.c-tk{background:#f5ef3a}.c-cos{background:#5b7b30}.c-nt{background:#b4281c}
+.upc{display:block;width:100%;text-align:left;background:#212534;border-radius:11px;padding:11px 14px;margin-bottom:10px}.upc:hover{background:#292e41}
+.upc b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.upc span{color:var(--mu);font-size:13px}
+.main{grid-row:2;grid-column:3;min-width:0;min-height:0;padding:14px 18px 0 18px;display:flex}
+.view{flex:1;min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:96px}
+.view.cal{overflow:hidden;padding-bottom:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:18px 20px}
+.card h3,.lbl{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--tx)}
+.phead h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.01em}.phead p{margin:6px 0 0;color:var(--mu)}
+.calhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;padding:18px 20px 22px;flex:none}
+.calhead::after{content:"";position:absolute;left:20px;right:20px;bottom:10px;height:1px;background:var(--bd2)}
+.calhead h2{margin:0 0 0 6px;font-size:18px;font-weight:700}
+.pbtn{height:42px;min-width:42px;padding:0 20px;border-radius:14px;background:var(--ac2);color:#fff;font-weight:600;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.pbtn.sq{padding:0;width:42px;font-size:18px}.pbtn:hover{filter:brightness(1.12)}
+.sel{height:42px;border-radius:14px;background:#05070c;border:1px solid var(--bd2);padding:0 14px;min-width:150px;outline:0;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238d92a6' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.gridcard{flex:1;min-height:0;overflow:auto;border-radius:24px;border:1px solid var(--bd);background:#12151e;position:relative}
+.wkwrap{min-width:820px}
+.wk-head{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:sticky;top:0;z-index:3;background:rgba(18,21,30,.97);border-bottom:1px solid var(--bd2)}
+.wh{padding:10px 12px;text-align:left;display:flex;align-items:center;gap:8px;color:var(--mu);font-weight:500;border-left:1px solid var(--bd)}
+.wh:first-child{border-left:0}.wh b{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;color:var(--tx);font-size:15px}
+.wh.td b{background:var(--ac2);color:#fff}.wh.pk span{color:var(--tx)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.col{border-left:1px solid var(--bd)}.col:first-child{border-left:0}
+.cell{position:relative;min-height:52px;padding:7px 10px 6px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .12s}
+.cell:hover{background:rgba(255,255,255,.025)}
+.tl{display:block;color:#aab0c4;font-size:12.5px;font-weight:500;margin-bottom:5px}
+.pl{display:flex;align-items:center;gap:6px;width:100%;height:22px;padding:0 10px;margin-bottom:3px;border-radius:99px;font-weight:600;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.pl svg{font-size:13px}
+.p-ev{background:var(--pb)}.p-tk{background:var(--py);color:#26260a}.p-cos{background:var(--pg)}.p-nt{background:var(--pr)}
+.nowl{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:2;pointer-events:none}.nowl::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:560px}
+.mh{padding:12px 10px;color:var(--mu);font-weight:600;font-size:12px;letter-spacing:.06em;border-bottom:1px solid var(--bd2)}
+.mday{min-height:92px;padding:8px;border-left:1px solid var(--bd);border-bottom:1px solid var(--bd);cursor:pointer;text-align:left;display:block;overflow:hidden}
+.mday:nth-child(7n+8){border-left:0}.mday.o{opacity:.4}.mday:hover{background:rgba(255,255,255,.03)}
+.mday .n{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;font-weight:600;margin-bottom:4px}
+.mday.td .n{background:var(--ac2);color:#fff}.mday.pk{box-shadow:inset 0 0 0 2px var(--ac)}
+.mp{display:block;height:18px;line-height:18px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.mp.p-tk{color:#26260a}.more{font-size:11px;color:var(--mu);padding-left:4px}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--bd)}.item:first-of-type{border-top:0}
+.item .tt{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.item.done .tt{text-decoration:line-through;color:var(--mu)}
+.due{font-size:12.5px;color:var(--mu);margin-top:1px}
+.ck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ac);display:grid;place-items:center;font-size:13px;color:#fff;flex:none}.ck.on{background:var(--ac2);border-color:var(--ac2)}
+.x{width:30px;height:30px;border-radius:50%;color:var(--mu);font-size:18px;display:grid;place-items:center;flex:none}.x:hover{background:rgba(255,255,255,.07);color:#fff}
+.btn{height:40px;padding:0 16px;border-radius:13px;background:var(--card2);border:1px solid var(--bd2);font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:hover{background:#2b3046}.btn.am{background:var(--ac2);border-color:var(--ac2);color:#fff}.btn.red{background:rgba(229,72,77,.12);border-color:rgba(229,72,77,.4);color:#ff8f93}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inp{width:100%;background:var(--in);border:1px solid var(--bd2);border-radius:14px;padding:11px 14px;outline:0;color:var(--tx);min-width:0}.inp:focus{border-color:var(--ac)}
+textarea.inp{resize:vertical;font-family:inherit}
+.hero{display:flex;align-items:center;gap:28px;justify-content:space-between;flex-wrap:wrap}
+.hero h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.hero .big{font-size:15px;color:var(--mu);margin-top:4px}
+.brief{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(91,95,240,.1);border:1px solid rgba(91,95,240,.25);color:#c9cbff;max-width:560px}
+.orbbox{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:190px}
+.orb{position:relative;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:40px;background:radial-gradient(circle at 34% 28%,#8286fa,#4f46e5 58%,#3730a3);box-shadow:0 12px 40px rgba(91,95,240,.45),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s}
+.orb:hover{transform:scale(1.04)}
+.orb::before,.orb::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1.5px solid rgba(124,128,255,.4);opacity:0}
+body[data-vs=listening] .orb::before,body[data-vs=listening] .orb::after,body[data-vs=speaking] .orb::before,body[data-vs=speaking] .orb::after{animation:ring 2.2s ease-out infinite}
+body[data-vs=listening] .orb::after,body[data-vs=speaking] .orb::after{animation-delay:1.1s}
+body[data-vs=thinking] .orb{animation:think 1s ease-in-out infinite}
+.orb.big{width:132px;height:132px}
+.rstat{color:var(--mu);font-size:13px;font-weight:500;text-align:center;min-height:18px}
+.interim{color:#c9cbff;font-size:13px;min-height:18px;text-align:center;font-style:italic;padding:0 6px}
+@keyframes ring{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+@keyframes think{50%{transform:scale(.94);filter:brightness(1.25)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;transition:.15s}.stat:hover{background:#1d2130}
+.ti{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;flex:none}
+.t-in{background:#2b2d73;color:#8f93ff}.t-gr{background:#173d2c;color:#4fd08a}.t-mg{background:#5a1c63;color:#e062ec}.t-bl{background:#1b2a72;color:#6d8dff}
+.stat b{display:block;font-size:24px;line-height:1.1;font-weight:700}.stat span{color:var(--mu);font-size:13px}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid var(--bd)}.card>.set:first-of-type,.set.f{border-top:0}
+.set .muted{font-size:12.5px;margin-top:2px;max-width:520px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:99px;background:#2a2e40;position:relative;cursor:pointer;flex:none;transition:.15s;border:0}
+input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+input[type=checkbox]:checked{background:var(--ac2)}input[type=checkbox]:checked::after{left:21px}
+input[type=range]{accent-color:var(--ac);width:200px}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.note{white-space:pre-wrap;overflow-wrap:anywhere}
+.chat{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;border-bottom-left-radius:6px;background:var(--card2);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
+.msg .who{font-size:11px;font-weight:700;color:#9a9ff7;margin-bottom:2px}
+.msg.cos .who{color:#6fe0a0}.msg.me{align-self:flex-end;background:var(--ac2);color:#fff;border-radius:18px;border-bottom-right-radius:6px}.msg.me .who{display:none}
+.msg.err{background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.35)}.msg.err .who{color:#ff8f93}
+.msg .t{font-size:10.5px;color:rgba(255,255,255,.4);margin-top:4px}
+.msg .btn{margin-top:8px}
+.typing i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#9a9ff7;animation:tp 1.1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+#dockSlot{flex:1;min-height:0;display:flex}
+.assist{position:fixed;right:22px;bottom:98px;width:384px;max-width:calc(100vw - 24px);display:none;flex-direction:column;z-index:30;background:#0f1119;border:1px solid var(--bd2);border-radius:26px;box-shadow:0 26px 70px rgba(0,0,0,.6);overflow:hidden}
+.assist.on{display:flex}.assist.chatmode{height:min(580px,calc(100vh - 150px))}
+.ahead{display:none;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bd)}
+.assist.chatmode .ahead{display:flex}.ahead b{display:block;font-size:15px}.ahead .rstat{text-align:left;min-height:0;font-size:12px}
+.abody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.intro{padding:26px 22px 18px}
+.hi{display:flex;gap:16px;align-items:flex-start}.hi .logo{width:40px;height:40px;margin-top:2px}
+.hi h2{margin:0 0 4px;font-size:25px;font-weight:700;color:#6b6ff3;letter-spacing:-.01em}.hi p{margin:0;color:#a2a7bb;font-size:14px;line-height:1.5}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin:26px 0 22px}
+.tile{display:flex;gap:10px;align-items:center;text-align:left;padding:8px;border-radius:16px;min-width:0;transition:.15s}.tile:hover{background:rgba(255,255,255,.05)}
+.tile .ti{width:42px;height:42px;font-size:20px;border-radius:14px}
+.tile b{display:block;font-size:14px;font-weight:700}.tile span{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile div{min-width:0}
+.tip{text-align:center;color:#a2a7bb;font-size:13px;line-height:1.6;padding:6px 6px 4px}.tip b{color:var(--tx)}
+.link{color:#8f93ff;font-weight:600;font-size:13px;display:block;margin:12px auto 0}
+.assist .interim{padding:2px 16px 6px;min-height:0}.assist .interim:empty{display:none}
+.ainput{display:flex;align-items:center;gap:10px;padding:14px;border-top:1px solid var(--bd);background:#171a25}
+.ainput input{flex:1;min-width:0;height:44px;border-radius:99px;background:#2a2e3e;border:1px solid transparent;padding:0 18px;color:var(--tx);outline:0;font-size:14.5px}.ainput input:focus{border-color:var(--ac)}.ainput input::placeholder{color:#9aa0b5}
+.gmic,.isend{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#fff;flex:none;transition:.15s}
+.gmic{background:#58bf63}.gmic.on{background:#e5484d;box-shadow:0 0 0 6px rgba(229,72,77,.2)}.isend{background:var(--ac2)}.gmic:hover,.isend:hover{filter:brightness(1.1)}
+.fab{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:24px;background:var(--ac2);color:#fff;font-size:26px;display:grid;place-items:center;z-index:31;box-shadow:0 10px 34px rgba(79,70,229,.55);transition:.15s}.fab:hover{transform:scale(1.05)}
+body[data-vs=listening] .fab,body[data-vs=speaking] .fab{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 12px rgba(91,95,240,.22),0 10px 34px rgba(79,70,229,.7)}}
+body[data-view=messages] .fab{display:none}
+.assist.docked{position:relative;right:auto;bottom:auto;width:auto;max-width:none;height:auto;flex:1;z-index:1;box-shadow:none;background:var(--card);border-radius:24px}
+.assist.docked .ahead{display:flex}.assist.docked #aClose,.assist.docked #aTips{display:none}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:6px;padding:8px 16px;border-radius:99px;background:rgba(20,23,33,.94);border:1px solid var(--bd2);box-shadow:0 14px 40px rgba(0,0,0,.45);z-index:20}
+.dk{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#d6d9e8}.dk:hover{background:rgba(255,255,255,.08)}.dk.on{color:#8f93ff;background:rgba(91,95,240,.18)}
 .bnav{display:none}
-.wide-only{}.narrow-only{display:none}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:#262a3c;border:1px solid var(--bd2);color:var(--tx);padding:10px 18px;border-radius:99px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:90vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.dlg{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(5,6,10,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.dlg.on{display:grid}
+.dcard{width:min(420px,92vw);background:#161926;border:1px solid var(--bd2);border-radius:24px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.dcard h3{margin:0 0 14px;font-size:18px}.dcard .f{margin-bottom:12px}.dcard label{display:block;color:var(--mu);font-size:12.5px;margin-bottom:5px;font-weight:600}
+.dcard .row{justify-content:flex-end;margin-top:16px;flex-wrap:nowrap}
+.dcard input[type=date],.dcard input[type=time]{color-scheme:dark}
+/* pairing sheet from the bridge, restyled */
+#jvb-pill{top:12px!important;background:#171a25!important;border:1px solid rgba(255,255,255,.13)!important;color:#c9ccdc!important;font:600 11px/1.2 var(--font)!important;letter-spacing:.02em!important;text-transform:none!important;padding:6px 14px!important}
+#jvb-pill i,#jvb-pill.ok i{background:#f5c542!important;box-shadow:none!important}#jvb-pill.ok i{background:#4cc15b!important}#jvb-pill.bad i{background:#e5484d!important}
+#jvb-sheet{background:rgba(5,6,10,.66)!important}
+#jvb-card{background:#161926!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important;color:#eef0f7!important;font:14px/1.45 var(--font)!important;border-radius:24px!important}
+#jvb-card h3{color:#8f93ff!important;letter-spacing:0!important;text-transform:none!important;font:700 18px/1.2 var(--font)!important}#jvb-card p{color:#a2a7bb!important}
+#jvb-card input{background:#06080d!important;border:1px solid rgba(255,255,255,.13)!important;color:#fff!important;border-radius:14px!important}#jvb-card input:focus{border-color:#5b5ff0!important}
+#jvb-card button{border:1px solid rgba(255,255,255,.13)!important;color:#eef0f7!important;border-radius:14px!important;font-family:var(--font)!important}#jvb-card button.go{background:#4f46e5!important;border-color:#4f46e5!important;color:#fff!important}
 /* lock screen */
-#lock{position:fixed;inset:0;z-index:2147482000;background:#010407;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:opacity .6s,visibility .6s;-webkit-tap-highlight-color:transparent}
-#lock.off{opacity:0;visibility:hidden;pointer-events:none}
-#lock:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(0,150,255,.16),transparent 55%),linear-gradient(rgba(79,216,255,.05) 1px,transparent 1px) 0 0/38px 38px,linear-gradient(90deg,rgba(79,216,255,.05) 1px,transparent 1px) 0 0/38px 38px}
-#lock .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
-#lock .beam{position:absolute;left:0;right:0;height:140px;top:-140px;background:linear-gradient(transparent,rgba(79,216,255,.09),transparent);animation:beam 7s linear infinite;pointer-events:none}
-@keyframes beam{to{transform:translateY(calc(100vh + 140px))}}
-.lk{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px}
-.lk .reactor{width:min(52vmin,380px);height:min(52vmin,380px);cursor:pointer}
-.lk .rings{position:absolute;left:50%;top:0;width:min(78vmin,560px);height:min(78vmin,560px);margin-left:calc(min(78vmin,560px) / -2);margin-top:calc((min(52vmin,380px) - min(78vmin,560px)) / 2);pointer-events:none}
-.lk .rings svg{width:100%;height:100%}.lk .rings .a{transform-origin:100px 100px;animation:spin 60s linear infinite}.lk .rings .b{transform-origin:100px 100px;animation:spin 90s linear infinite reverse}
-.lclock{font:700 clamp(46px,11vmin,96px) var(--hud);color:var(--cy);letter-spacing:.06em;text-shadow:0 0 24px rgba(79,216,255,.45);margin-top:14px;line-height:1}
-.ldate{font:600 clamp(14px,2.6vmin,20px) var(--hud);letter-spacing:.3em;color:var(--dim);margin-top:10px;text-transform:uppercase}
-.ltype{margin-top:22px;font:700 clamp(13px,2.4vmin,18px) var(--hud);letter-spacing:.18em;color:var(--am);min-height:24px;animation:flick 6s infinite}
-.ltype:after{content:"_";animation:blink 1s steps(1) infinite;margin-left:2px}
-@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.6}97%{opacity:1}}
-.lhint{margin-top:16px;font:600 11px var(--hud);letter-spacing:.3em;color:rgba(127,163,181,.7);animation:breathe 3s ease-in-out infinite}
-.ro{position:absolute;font:600 10.5px/1.9 var(--hud);letter-spacing:.16em;color:rgba(79,216,255,.7);text-transform:uppercase;pointer-events:none}
-.ro b{color:var(--am);font-weight:700}.ro.tl{top:22px;left:24px}.ro.tr{top:22px;right:24px;text-align:right}.ro.bl{bottom:22px;left:24px}.ro.br{bottom:22px;right:24px;text-align:right}
-.ro .bar{display:inline-block;width:70px;height:4px;background:rgba(79,216,255,.15);vertical-align:middle;margin-left:6px;position:relative;overflow:hidden}.ro .bar i{position:absolute;inset:0;width:40%;background:var(--cy);animation:barx 3.2s ease-in-out infinite alternate}
-@keyframes barx{to{transform:translateX(150%)}}
-#pin{display:none;margin-top:18px}#pin.on{display:block}
-#pin .dots{display:flex;gap:10px;justify-content:center;margin-bottom:12px}#pin .dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--cy)}#pin .dots i.f{background:var(--cy)}
-#pin .pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}#pin .pad button{height:50px;border:1px solid var(--line2);background:rgba(6,18,28,.85);color:var(--tx);font:700 18px var(--hud);cursor:pointer}
-#pin .perr{color:var(--bad);min-height:20px;font-size:13px;margin-top:6px}
-@media (max-width:1150px){.app{grid-template-columns:200px 1fr}.right{display:none}.narrow-only{display:block}}
-@media (max-width:760px){
-.app{grid-template-columns:1fr;grid-template-rows:52px 1fr auto}.side{display:none}
-.top{padding:0 12px}.brand{font-size:13px;letter-spacing:.24em}.top .tbtn{padding:0 10px;font-size:10px}.clock{font-size:13px}
-.view{padding:16px 14px 18px}.grid4{grid-template-columns:repeat(2,1fr)}.reactor{width:200px;height:200px}.msg{max-width:90%}
-.bnav{display:flex;grid-column:1/-1;border-top:1px solid var(--line);background:rgba(3,9,15,.95);padding-bottom:var(--safe-b);overflow-x:auto}
-.bnav button{flex:1 0 auto;min-width:54px;background:none;border:0;color:var(--dim);padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 8.5px var(--hud);letter-spacing:.08em;cursor:pointer}
-.bnav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7}.bnav button.on{color:var(--cy)}
-.composer{padding-bottom:12px}#jvb-pill{top:calc(env(safe-area-inset-top,0px) + 58px)!important}.ro.bl,.ro.br,.ro.tr{display:none}.ro{font-size:9px}.ro.tl{top:calc(env(safe-area-inset-top,0px) + 50px);left:0;right:0;text-align:center}
+#lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer;background:#0a0c12;transition:opacity .55s,visibility .55s,transform .55s}
+#lock.off{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.03)}
+.lbg{position:absolute;inset:0;background:radial-gradient(600px 420px at 50% 38%,rgba(91,95,240,.26),transparent 70%),radial-gradient(900px 600px at 15% 100%,rgba(139,108,246,.14),transparent 70%),radial-gradient(800px 500px at 90% 0,rgba(59,99,232,.14),transparent 70%)}
+.lbg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 70%);mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 70%)}
+.lk{position:relative;display:flex;flex-direction:column;align-items:center;padding:20px;max-width:100%}
+.lorb{position:relative;width:132px;height:132px;display:grid;place-items:center;margin-bottom:10px}
+.lorb i{position:absolute;border-radius:50%}
+.lorb .r1{inset:0;border:1.5px solid rgba(124,128,255,.35);animation:lring 4.5s ease-out infinite}
+.lorb .r2{inset:0;border:1.5px solid rgba(124,128,255,.35);animation:lring 4.5s ease-out 1.5s infinite}
+.lorb .r3{inset:0;border:1.5px solid rgba(124,128,255,.35);animation:lring 4.5s ease-out 3s infinite}
+.lorb .arc{inset:6px;background:conic-gradient(from 0deg,transparent 0 55%,#7c80ff 100%);-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%);animation:spin 6s linear infinite;opacity:.9}
+.lorb .core{inset:26px;background:radial-gradient(circle at 35% 30%,#8c90ff,#4f46e5 60%,#312e81);box-shadow:0 0 50px rgba(91,95,240,.75),inset 0 1px 0 rgba(255,255,255,.35);animation:breathe 3.6s ease-in-out infinite;display:grid;place-items:center;color:#fff;font-size:30px}
+@keyframes lring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes breathe{50%{transform:scale(.93);box-shadow:0 0 70px rgba(91,95,240,.95),inset 0 1px 0 rgba(255,255,255,.35)}}
+.lclock{font-weight:200;font-size:clamp(84px,15vw,176px);line-height:1;letter-spacing:-.04em;background:linear-gradient(180deg,#fff 30%,#a9acff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:6px;text-shadow:none;filter:drop-shadow(0 0 28px rgba(91,95,240,.45))}
+.ldate{margin-top:6px;color:#9aa0bd;font-size:clamp(14px,2vw,19px);font-weight:500}
+.ltitle{margin:26px 0 0;font-size:clamp(20px,3vw,30px);font-weight:700;letter-spacing:.02em;color:#e4e5ff;text-shadow:0 0 26px rgba(124,128,255,.85),0 0 60px rgba(91,95,240,.55)}
+.ltype{margin-top:8px;min-height:26px;color:#8f93ff;font-size:clamp(15px,2vw,19px);font-weight:500;text-shadow:0 0 18px rgba(124,128,255,.6)}
+.ltype::after{content:"";display:inline-block;width:2px;height:1em;background:#8f93ff;margin-left:3px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lchips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.lchip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#b4b8d0;font-size:12.5px;font-weight:500;backdrop-filter:blur(8px)}
+.lchip b{color:#fff;font-weight:600}.lchip .g{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn)}
+.lfeed{margin-top:16px;min-height:18px;color:#7a7f9c;font-size:13px;transition:opacity .4s}
+.lhint{margin-top:30px;color:#6e7391;font-size:13px;font-weight:500;animation:hint 2.6s ease-in-out infinite}
+@keyframes hint{50%{opacity:.35}}
+#pin{display:none;margin-top:22px}#pin.on{display:block}
+.dots{display:flex;gap:14px;justify-content:center;margin-bottom:20px}.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #7c80ff}.dots i.f{background:#7c80ff;box-shadow:0 0 12px #7c80ff}
+.pad{display:grid;grid-template-columns:repeat(3,68px);gap:12px;justify-content:center}.pad button{height:68px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:24px;font-weight:300;color:#fff}.pad button:active{background:rgba(91,95,240,.4)}
+.perr{color:#ff8f93;min-height:20px;margin-top:12px;font-size:13px}
+@media (min-width:1100px){body.ao:not([data-view=calendar]) .view{padding-right:404px}}
+body.ao:not([data-view=calendar]) .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lock:not(.off)~#jvb-pill{display:none!important}
+@media (max-width:1180px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media (max-width:899px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 62px}
+.top{padding:0 14px}.clock{display:none}.rail,.side,.dock{display:none}
+.main{grid-column:1;padding:10px 12px 0}.view{padding-bottom:20px;gap:12px}
+.bnav{display:flex;grid-row:3;grid-column:1;justify-content:space-around;align-items:center;background:rgba(17,20,28,.97);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0)}
+.bnav button{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#b9bdd0}.bnav button.on{background:var(--ac2);color:#fff}
+.fab{right:14px;bottom:80px;width:54px;height:54px;border-radius:20px;font-size:23px}
+.assist{left:10px;right:10px;width:auto;bottom:146px}.assist.chatmode{height:min(520px,calc(100vh - 230px))}
+.assist.docked{left:auto;right:auto;bottom:auto}
+.intro{padding:20px 16px 12px}.tiles{margin:20px 0 14px}
+.card{padding:16px;border-radius:20px}.phead h1{font-size:23px}.hero h1{font-size:25px}.hero{justify-content:center;text-align:center}.brief{margin-left:auto;margin-right:auto}
+.stats{gap:10px}.stat{padding:12px;gap:10px}.ti{width:40px;height:40px;font-size:19px}.stat b{font-size:21px}
+.calhead{padding:14px 14px 18px;gap:8px}.calhead::after{left:14px;right:14px}.calhead h2{font-size:16px;margin:0 0 0 2px}.pbtn{height:38px;padding:0 14px}.pbtn.sq{width:38px}.sel{height:38px;min-width:0;width:100px}
+.mgrid{min-width:0}.mday{min-height:64px;padding:5px}.wkwrap{min-width:700px}#jvb-pill{top:64px!important}.mp{font-size:0;height:6px;width:6px;padding:0;border-radius:50%;display:inline-block;margin:0 2px 0 0}.mday .more{display:none}
+.set{flex-wrap:wrap}input[type=range]{width:150px}
+.inp,.ainput input,.srch input,.sel{font-size:16px}
+.pad{grid-template-columns:repeat(3,64px)}.pad button{height:64px}
+.top .rbtn.ho{display:none}
+.toast{bottom:150px}
 }
-@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-iteration-count:1!important}}
+@media (min-width:900px){.mob-only{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 </style>
 </head>
-<body>
+<body data-view="home" data-vs="idle">
 <div id="lock" aria-label="JARVIS locked. Tap to unlock.">
-  <div class="scan"></div><div class="beam"></div>
-  <div class="ro tl"><div>J.A.R.V.I.S. <b>// SECURE MODE</b></div><div>LOCAL TIME <b id="lkT2">--</b></div><div>SESSION <b id="lkUp">00:00:00</b></div><div>NETWORK <b id="lkNet">--</b></div></div>
-  <div class="ro tr"><div>CORE STATUS <b>STABLE</b></div><div>DIAGNOSTICS <b>PASSED</b></div><div>POWER <b id="lkBat">NOMINAL</b></div><div>SENSORS <span class="bar"><i></i></span></div></div>
-  <div class="ro bl"><div id="lkFeed">INITIALIZING…</div></div>
-  <div class="ro br"><div>PROTOCOL <b>STANDBY</b></div><div>BUILD <b>MK-IV</b></div></div>
+  <div class="lbg"></div>
   <div class="lk">
-    <div class="rings"><svg viewBox="0 0 200 200"><g class="a"><circle cx="100" cy="100" r="96" fill="none" stroke="rgba(79,216,255,.25)" stroke-width=".6" stroke-dasharray="2 4"/><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(79,216,255,.35)" stroke-width="1.2" stroke-dasharray="60 20 10 20"/></g><g class="b"><circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,179,71,.35)" stroke-width=".8" stroke-dasharray="30 50"/></g></svg></div>
-    <div class="reactor" id="lockReactor"></div>
+    <div class="lorb" id="lockReactor"></div>
     <div class="lclock" id="lkClock">--:--</div>
     <div class="ldate" id="lkDate"></div>
+    <h1 class="ltitle">JARVIS — Locked</h1>
     <div class="ltype" id="lkType"></div>
-    <div class="lhint" id="lkHint">TAP ANYWHERE TO UNLOCK</div>
+    <div class="lchips"><span class="lchip"><i class="g"></i><span id="lkNet">Online</span></span><span class="lchip">Chief of Staff <b id="lkLink">standing by</b></span><span class="lchip">Up <b id="lkUp">00:00:00</b></span><span class="lchip">Power <b id="lkBat">steady</b></span></div>
+    <div class="lfeed" id="lkFeed"></div>
+    <div class="lhint" id="lkHint">Tap anywhere to unlock</div>
     <div id="pin"><div class="dots" id="pinDots"></div><div class="pad" id="pinPad"></div><div class="perr" id="pinErr"></div></div>
   </div>
 </div>
 
 <div class="app" id="app">
   <header class="top">
-    <div class="brand"><span class="dot" id="linkDot"></span>J.A.R.V.I.S.</div>
+    <div class="brand"><span class="logo"></span>JARVIS</div>
     <div class="sp"></div>
     <div class="clock" id="clock"></div>
-    <button class="tbtn" id="voiceBtn" title="Voice conversation">VOICE</button>
-    <button class="tbtn am" id="lockBtn">LOCK</button>
+    <button class="rbtn" id="voiceBtn" title="Voice conversation" aria-label="Voice conversation"></button>
+    <button class="rbtn" id="lockBtn" title="Lock screen" aria-label="Lock screen"></button>
+    <button class="avatar" id="linkBtn" title="Chief of Staff link" aria-label="Chief of Staff link">L<span class="dot" id="linkDot"></span></button>
   </header>
-  <nav class="side" id="side"></nav>
-  <main class="main"><div class="view" id="view"></div><div class="composer" id="composer"><button class="mic" id="micBtn" title="Talk"></button><input class="inp" id="msgIn" placeholder="Message your Chief of Staff" autocomplete="off" enterkeyhint="send"><button class="btn am" id="sendBtn">SEND</button></div></main>
-  <aside class="right" id="right"></aside>
+  <nav class="rail" id="rail"></nav>
+  <aside class="side" id="side"></aside>
+  <main class="main"><div class="view" id="view"></div></main>
   <nav class="bnav" id="bnav"></nav>
+  <nav class="dock" id="dock"></nav>
+  <section class="assist" id="assist" aria-label="JARVIS assistant">
+    <div class="ahead"><span class="logo sm"></span><div style="flex:1"><b>JARVIS</b><div class="rstat">Ready</div></div><button class="x" id="aTips" title="Show tips" aria-label="Show tips">?</button><button class="x" id="aClose" title="Close" aria-label="Close">×</button></div>
+    <div class="abody" id="abody"></div>
+    <div class="interim"></div>
+    <div class="ainput"><input id="msgIn" placeholder="Message your Chief of Staff" autocomplete="off" enterkeyhint="send"><button class="gmic" id="micBtn" title="Talk to JARVIS" aria-label="Talk to JARVIS"></button><button class="isend" id="sendBtn" title="Send" aria-label="Send"></button></div>
+  </section>
+  <button class="fab" id="fab" title="JARVIS assistant" aria-label="JARVIS assistant"></button>
 </div>
+<div class="dlg" id="dlg"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -262,7 +380,7 @@ window.JARVIS_CONFIG=Object.assign(window.JARVIS_CONFIG||{},{APPS_SCRIPT_URL:"ht
 <script>
 (function(){
 "use strict";
-var VERSION="JARVIS-V4-REPLIT-HUD";
+var VERSION="JARVIS-V5-CLEVAURA-UI";
 var C=window.JARVIS_CONFIG||{};
 var SEND=C.WEBHOOK_URL||"", FEED=C.FEED_URL||"";
 var GAS=!!window.__JARVIS_GAS__;
@@ -272,22 +390,19 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 
 /* ---------- storage ---------- */
-var KEY="jarvis.v4";
-var S=(function(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})();
+var KEY="jarvis.v5";
+function loadS(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+var S=loadS(KEY)||loadS("jarvis.v4")||{};
 S.tasks=S.tasks||[];S.notes=S.notes||[];S.events=S.events||[];S.chat=S.chat||[];S.seen=S.seen||{};
 S.set=Object.assign({voice:"",rate:1,pitch:.96,readAll:false,idle:3,pin:""},S.set||{});
 S.remote=S.remote||{tasks:[],brief:null};
 function save(){try{if(S.chat.length>300)S.chat=S.chat.slice(-300);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- icons ---------- */
-var IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',messages:'<path d="M4 5h16v11H8l-4 4z"/>',calendar:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',tasks:'<path d="M4 6l2 2 4-4M4 13l2 2 4-4M13 7h8M13 14h8M4 20h17"/>',notes:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/>',files:'<path d="M3 6h7l2 2h9v12H3z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'};
-function icon(n){return '<svg viewBox="0 0 24 24">'+IC[n]+'</svg>'}
+var IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',messages:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',notes:'<path d="M5 4h10l4 4v12H5z"/><path d="M14 4v5h5M8 13h8M8 17h5"/>',files:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',sparkle:'<path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 16v4M17 18h4"/>',send:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',volume:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',pencil:'<path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/>',chevL:'<path d="M15 5l-7 7 7 7"/>',chevR:'<path d="M9 5l7 7-7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',video:'<rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/>'};
+function icon(n){return '<svg viewBox="0 0 24 24">'+(IC[n]||"")+'</svg>'}
 var VIEWS=[["home","Home"],["messages","Messages"],["calendar","Calendar"],["tasks","Tasks"],["notes","Notes"],["files","Files"],["settings","Settings"]];
-function reactorSVG(){return '<div class="halo"></div><svg viewBox="0 0 200 200"><defs><filter id="gl"><feGaussianBlur stdDeviation="1.6"/></filter></defs>'+
-'<circle cx="100" cy="100" r="95" fill="none" stroke="#ffb347" stroke-opacity=".85" stroke-width="3" filter="url(#gl)"/><circle cx="100" cy="100" r="95" fill="none" stroke="#ffd9a0" stroke-width="1.2"/>'+
-'<g class="r1"><circle cx="100" cy="100" r="84" fill="none" stroke="#4fd8ff" stroke-opacity=".75" stroke-width="5" stroke-dasharray="1.2 6.1"/></g>'+
-'<g class="r2"><circle cx="100" cy="100" r="68" fill="none" stroke="#4fd8ff" stroke-width="2.2" stroke-dasharray="70 18 40 18" stroke-linecap="round"/></g>'+
-'<g class="r3"><circle cx="100" cy="100" r="54" fill="none" stroke="#4fd8ff" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="4 3"/></g></svg><div class="core"></div>'}
+function orbSVG(){return '<i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="arc"></i><i class="core">'+icon("sparkle")+'</i>'}
 
 /* ---------- time helpers ---------- */
 function fmtTime(d){return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
@@ -302,15 +417,15 @@ function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clea
 
 /* ---------- chat ---------- */
 var awaiting=0;
-function addMsg(who,text,extra){var m={id:uid(),who:who,text:text,at:new Date().toISOString()};if(extra)m.x=extra;S.chat.push(m);save();renderChat();return m}
+function addMsg(who,text,extra){var m={id:uid(),who:who,text:text,at:new Date().toISOString()};if(extra)m.x=extra;S.chat.push(m);save();showChat();return m}
 function chatHTML(list){
-  var h=list.map(function(m){var nm=m.who==="me"?"LUKE":m.who==="cos"?"CHIEF OF STAFF":m.who==="err"?"NOT SENT":"JARVIS";
-    var b=(m.x==="pair")?'<br><button class="btn am" data-act="pair">LINK THIS DEVICE</button>':(m.x==="voicetab")?'<br><button class="btn" data-act="voicetab">OPEN VOICE MODE IN NEW TAB</button>':"";
+  var h=list.map(function(m){var nm=m.who==="me"?"You":m.who==="cos"?"Chief of Staff":m.who==="err"?"Not sent":"JARVIS";
+    var b=(m.x==="pair")?'<br><button class="btn am" data-act="pair">Link this device</button>':(m.x==="voicetab")?'<br><button class="btn" data-act="voicetab">Open voice mode in a new tab</button>':"";
     return '<div class="msg '+m.who+'"><div class="who">'+nm+'</div>'+esc(m.text)+b+'<div class="t">'+fmtTime(new Date(m.at))+'</div></div>'}).join("");
-  if(awaiting&&Date.now()-awaiting<600000)h+='<div class="msg cos"><div class="who">CHIEF OF STAFF</div><span class="typing"><i></i><i></i><i></i></span> <span class="muted">on it…</span></div>';
-  return h||'<div class="muted">No messages yet. Type below or tap the reactor and talk.</div>';
+  if(awaiting&&Date.now()-awaiting<600000)h+='<div class="msg cos"><div class="who">Chief of Staff</div><span class="typing"><i></i><i></i><i></i></span> <span class="muted">on it…</span></div>';
+  return h||'<div class="muted">No messages yet. Type below or tap the green mic and talk.</div>';
 }
-function renderChat(){var el=$("chatBox");if(!el)return;var n=view==="home"?8:300;el.innerHTML=chatHTML(S.chat.slice(-n));var v=$("view");if(view==="messages")v.scrollTop=v.scrollHeight;else if(view==="home"){el.scrollTop=el.scrollHeight}}
+function renderChat(){var el=$("chatBox");if(!el)return;el.innerHTML=chatHTML(S.chat.slice(view==="messages"?-300:-40));el.scrollTop=el.scrollHeight}
 
 /* ---------- Chief of Staff relay (Apps Script API only; never mail) ---------- */
 function device(){return /iPhone|iPad|Android/i.test(navigator.userAgent)?"phone":"computer"}
@@ -344,9 +459,9 @@ function applyFeed(j){
     var isAck=/^ack-/.test(r.id);S.chat.push({id:r.id,who:isAck?"jarvis":"cos",text:t,at:r.at||new Date().toISOString()});if(!firstFeed&&!isAck)fresh.push(t)});
   if(firstFeed){S.seenInit=1;firstFeed=false}
   S.chat.sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0});
-  if(fresh.length){awaiting=0;var said=fresh.join(" ");
+  if(fresh.length){showChat();awaiting=0;var said=fresh.join(" ");
     if(V.on||S.set.readAll){stopRec();speak("Chief of Staff says: "+said,afterSpeak)}else toast("New reply from Chief of Staff")}
-  save();if(view==="home"||view==="messages")renderChat();renderRight();if(view==="tasks"||view==="calendar")render();
+  save();renderChat();renderSide();if(view==="tasks"||view==="calendar"||view==="home")render();
 }
 function fastPoll(){fastUntil=Date.now()+180000}
 function loop(){poll();clearTimeout(pollT);pollT=setTimeout(loop,Date.now()<fastUntil?4000:12000)}
@@ -404,10 +519,10 @@ function brain(raw){
   if(m=l.match(/^(?:open|go to|show|show me)\s+(?:the\s+|my\s+)?(home|messages|calendar|tasks|notes|files|settings)$/)){go(m[1]);return {say:"Opening "+m[1]+"."}}
   if(/^(what are my tasks|my tasks|list (my )?tasks|what's on my list|whats on my list|read my tasks|what do i need to do)/.test(l)){var ot=openTasks().concat(S.remote.tasks);return {say:ot.length?"You have "+ot.length+" open: "+listSay(ot.slice(0,8),function(x){return x.title+(x.due?" ("+dueLabel(x.due)+")":"")})+".":"No open tasks, sir."}}
   if(m=t.match(/^(?:add (?:a )?task(?: to)?|new task|create (?:a )?task|remind me to|remind me|add to my list|to ?do)\s*:?\s+(.+)/i)){var p=parseWhen(m[1]);if(!p.title)return null;S.tasks.unshift({id:uid(),title:p.title,due:p.due,done:false});save();render();return {say:"Added "+p.title+(p.due?", "+dueLabel(p.due):"")+"."}}
-  if(m=t.match(/^(?:mark|check off|complete|finish|done with|i finished|i did)\s+(.+?)(?:\s+(?:as )?(?:done|complete))?$/i)){var q=m[1].toLowerCase().replace(/^(the|my)\s+/,"");var hit=openTasks().filter(function(x){return x.title.toLowerCase().indexOf(q)>=0||q.indexOf(x.title.toLowerCase())>=0})[0];if(hit){hit.done=true;save();renderRight();if(view==="tasks")render();return {say:"Checked off "+hit.title+". Nice work, sir."}}}
+  if(m=t.match(/^(?:mark|check off|complete|finish|done with|i finished|i did)\s+(.+?)(?:\s+(?:as )?(?:done|complete))?$/i)){var q=m[1].toLowerCase().replace(/^(the|my)\s+/,"");var hit=openTasks().filter(function(x){return x.title.toLowerCase().indexOf(q)>=0||q.indexOf(x.title.toLowerCase())>=0})[0];if(hit){hit.done=true;save();renderSide();if(view==="tasks")render();return {say:"Checked off "+hit.title+". Nice work, sir."}}}
   if(m=t.match(/^(?:take a note|note|write down|remember that|remember|jot down|save a note)\s*:?\s+(.+)/i)){S.notes.unshift({id:uid(),text:m[1],at:new Date().toISOString()});save();if(view==="notes")render();return {say:"Noted, sir."}}
   if(/^(read my notes|my notes|what are my notes)/.test(l))return {say:S.notes.length?"Your latest notes: "+S.notes.slice(0,3).map(function(n){return n.text}).join(". ")+".":"You don't have any notes yet."};
-  if(m=t.match(/^(?:add (?:an )?event|new event|schedule|put on my calendar|add to my calendar|calendar)\s*:?\s+(.+)/i)){var pe=parseWhen(m[1]);if(!pe.due||!pe.title)return {say:"When is it, sir? Try: add event dentist Friday at 3 PM."};S.events.push({id:uid(),title:pe.title,at:pe.due});save();renderRight();if(view==="calendar")render();return {say:"On the calendar: "+pe.title+", "+dueLabel(pe.due)+"."}}
+  if(m=t.match(/^(?:add (?:an )?event|new event|schedule|put on my calendar|add to my calendar|calendar)\s*:?\s+(.+)/i)){var pe=parseWhen(m[1]);if(!pe.due||!pe.title)return {say:"When is it, sir? Try: add event dentist Friday at 3 PM."};S.events.push({id:uid(),title:pe.title,at:pe.due});save();renderSide();if(view==="calendar")render();return {say:"On the calendar: "+pe.title+", "+dueLabel(pe.due)+"."}}
   if(/(what's on my calendar|whats on my calendar|my events|my schedule|upcoming events)/.test(l)){var up=S.events.filter(function(e){return new Date(e.at)>=new Date(new Date().toDateString())}).sort(function(a,b){return a.at<b.at?-1:1}).slice(0,5);return {say:up.length?"Coming up: "+listSay(up,function(e){return e.title+", "+dueLabel(e.at)})+".":"Nothing on the calendar, sir."}}
   if(m=l.match(/(?:timer|focus|countdown)\D{0,12}(\d+)\s*(second|sec|minute|min|hour|hr)s?|(\d+)\s*(second|sec|minute|min|hour|hr)s?\s+(?:timer|focus)/)){var nn=+(m[1]||m[3]),u=m[2]||m[4];var secs=/^s/.test(u)?nn:/^h/.test(u)?nn*3600:nn*60;startTimer(secs);return {say:"Timer set for "+nn+" "+(/^s/.test(u)?"second":/^h/.test(u)?"hour":"minute")+(nn===1?"":"s")+", sir."}}
   if(/^(stop|cancel|end) (the )?timer/.test(l)){stopTimer();return {say:"Timer cancelled."}}
@@ -417,10 +532,10 @@ function brain(raw){
 
 /* ---------- focus timer ---------- */
 var T={end:0,h:null};
-function startTimer(s){T.end=Date.now()+s*1000;clearInterval(T.h);T.h=setInterval(tick,1000);tick()}
-function stopTimer(){T.end=0;clearInterval(T.h);renderRight();var c=document.querySelector("#reactor .core");if(c)c.textContent=""}
+function startTimer(s){T.end=Date.now()+s*1000;clearInterval(T.h);T.h=setInterval(tick,1000);if(view==="home")render();tick()}
+function stopTimer(){T.end=0;clearInterval(T.h);if(view==="home")render()}
 function left(){var s=Math.max(0,Math.round((T.end-Date.now())/1000));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
-function tick(){if(!T.end)return;var el=$("focusLeft");if(el)el.textContent=left();var c=document.querySelector("#reactor .core");if(c)c.textContent=left();if(Date.now()>=T.end){stopTimer();toast("Timer done");speak("Your timer is done, sir.",afterSpeak)}}
+function tick(){if(!T.end)return;var el=$("focusLeft");if(el)el.textContent=left();if(Date.now()>=T.end){stopTimer();toast("Timer done");speak("Your timer is done, sir.",afterSpeak)}}
 
 /* ---------- handle a message (typed or spoken) ---------- */
 function handle(text,spoken){
@@ -440,13 +555,17 @@ function handle(text,spoken){
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition, synth=window.speechSynthesis;
 var V={on:false,rec:null,speaking:false,fails:0,tok:0,hold:[]};
 var rstate="idle";
-function setState(s){rstate=s;var labels={idle:"TAP THE REACTOR TO TALK",listening:"LISTENING…",thinking:"THINKING…",speaking:"SPEAKING…"};
-  [$("reactor")].forEach(function(el){if(el)el.className="reactor "+s});var st=$("rstat");if(st)st.textContent=(s==="listening"&&awaiting)?"LISTENING · CHIEF OF STAFF IS ON IT":labels[s];
-  var vb=$("voiceBtn");if(vb)vb.textContent=V.on?"END VOICE":"VOICE";var mb=$("micBtn");if(mb)mb.className="mic"+(V.on?" on":"")}
-function interim(t){var el=$("interim");if(el)el.textContent=t||""}
+function setState(s){rstate=s;document.body.setAttribute("data-vs",s);
+  var labels={idle:"Tap the mic to talk",listening:"Listening…",thinking:"Thinking…",speaking:"Speaking…"};
+  var txt=(s==="listening"&&awaiting)?"Listening · Chief of Staff is on it":labels[s];
+  [].forEach.call(document.querySelectorAll(".rstat"),function(el){el.textContent=txt});
+  var vb=$("voiceBtn");if(vb){vb.classList.toggle("on",!!V.on);vb.title=V.on?"End voice conversation":"Voice conversation"}
+  var mb=$("micBtn");if(mb)mb.className="gmic"+(V.on?" on":"");
+  if(typeof renderDock==="function")renderDock()}
+function interim(t){[].forEach.call(document.querySelectorAll(".interim"),function(el){el.textContent=t||""})}
 function toggleVoice(){if(V.on)stopVoice(false);else startVoice()}
 function startVoice(){
-  if(view!=="home"&&view!=="messages")go("home");
+  showChat();
   if(!SR){addMsg("jarvis","Voice listening isn't supported in this browser. On iPhone use Safari; on a computer use Chrome or Edge. You can still type and I'll answer out loud.");speak("Voice listening isn't supported in this browser, sir. You can still type.");return}
   V.on=true;V.fails=0;touch();
   speak(pick(["Yes, sir?","I'm listening, sir.","Go ahead, Luke."]),afterSpeak);
@@ -457,7 +576,7 @@ function afterSpeak(){if(V.on)setTimeout(listen,350);else setState("idle")}
 function micBlocked(err){
   V.on=false;setState("idle");interim("");
   if(GAS)addMsg("err","The microphone is blocked inside this page (this school-safe link runs inside a Google frame). Tap below to open voice mode in its own tab, allow the mic, and talk there. Typing here still works.","voicetab");
-  else addMsg("err","Microphone access is blocked. Allow the microphone for this site (iPhone: Settings › Safari › Microphone › Allow; Chrome: the mic icon in the address bar), then tap the reactor again.");
+  else addMsg("err","Microphone access is blocked. Allow the microphone for this site (iPhone: Settings › Safari › Microphone › Allow; Chrome: the mic icon in the address bar), then tap the mic again.");
 }
 function listen(){
   if(!V.on||V.speaking||V.rec)return;
@@ -470,7 +589,7 @@ function listen(){
     if(err==="not-allowed"||err==="service-not-allowed"||err==="audio-capture"){micBlocked(err);return}
     var txt=(fin.trim()||last).trim();interim("");
     if(txt){V.fails=0;handle(txt,true)}
-    else{V.fails++;if(V.fails>6){addMsg("jarvis","I'll stand by, sir. Tap the reactor when you need me.");stopVoice(true);return}setTimeout(listen,err==="network"?1500:200)}};
+    else{V.fails++;if(V.fails>6){addMsg("jarvis","I'll stand by, sir. Tap the mic when you need me.");stopVoice(true);return}setTimeout(listen,err==="network"?1500:200)}};
   try{r.start();setState("listening")}catch(e){V.rec=null;micBlocked("start")}
 }
 
@@ -530,81 +649,170 @@ function drawPin(){var d="";for(var i=0;i<Math.max(4,pinBuf.length);i++)d+='<i c
  $("pinPad").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var x=b.getAttribute("data-k");$("pinErr").textContent="";
   if(x==="⌫")pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<8)pinBuf+=x;drawPin();
   if(pinBuf.length>=4)sha(pinBuf).then(function(h){if(h===S.set.pin){pinBuf="";unlock()}else if(pinBuf.length>=8){pinBuf="";drawPin();$("pinErr").textContent="Wrong code, sir."}})})})();
-var LINE="JARVIS — Locked. Standing by, sir.";
-function typeLine(){var el=$("lkType"),i=0;clearInterval(typeLine.h);el.textContent="";typeLine.h=setInterval(function(){i++;el.textContent=LINE.slice(0,i);if(i>=LINE.length)clearInterval(typeLine.h)},70)}
-var FLAVOR=["CORE TEMPERATURE · NOMINAL","PERIMETER SCAN · CLEAR","SUBSYSTEMS · ONLINE","NEURAL MESH · IDLE","ENCRYPTION · ACTIVE","CHIEF OF STAFF UPLINK · STANDBY","DIAGNOSTIC SWEEP · COMPLETE","HUD RENDER · 60 FPS"];
+var LINE="Standing by, sir.";
+function typeLine(){var el=$("lkType"),i=0;clearInterval(typeLine.h);el.textContent="";typeLine.h=setInterval(function(){i++;el.textContent=LINE.slice(0,i);if(i>=LINE.length)clearInterval(typeLine.h)},90)}
+var FLAVOR=["All systems calm, sir.","Chief of Staff is on standby.","Nothing needs you right now.","Tap anywhere to wake me.","Everything is right where you left it."];
 var fi=0;
 function lockTick(){var n=new Date();$("lkClock").textContent=n.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});$("lkDate").textContent=n.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric",year:"numeric"});
-  $("lkT2").textContent=n.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});var up=Math.floor((Date.now()-booted)/1000);$("lkUp").textContent=[Math.floor(up/3600),Math.floor(up/60)%60,up%60].map(function(x){return ("0"+x).slice(-2)}).join(":");
-  $("lkNet").textContent=navigator.onLine?"ONLINE":"OFFLINE";if(n.getSeconds()%4===0){$("lkFeed").textContent=FLAVOR[fi++%FLAVOR.length]}}
-if(navigator.getBattery)navigator.getBattery().then(function(b){function u(){$("lkBat").textContent=Math.round(b.level*100)+"%"+(b.charging?" · CHARGING":"")}u();b.addEventListener("levelchange",u);b.addEventListener("chargingchange",u)}).catch(function(){});
+  var up=Math.floor((Date.now()-booted)/1000);$("lkUp").textContent=[Math.floor(up/3600),Math.floor(up/60)%60,up%60].map(function(x){return ("0"+x).slice(-2)}).join(":");
+  $("lkNet").textContent=navigator.onLine?"Online":"Offline";$("lkLink").textContent=linkState==="ok"?"linked":linkState==="pair"?"needs linking":"standing by";
+  if(n.getSeconds()%5===0){var f=$("lkFeed");if(f.getAttribute("data-s")!==String(n.getSeconds()+":"+n.getMinutes())){f.setAttribute("data-s",n.getSeconds()+":"+n.getMinutes());f.textContent=FLAVOR[fi++%FLAVOR.length]}}}
+if(navigator.getBattery)navigator.getBattery().then(function(b){function u(){$("lkBat").textContent=Math.round(b.level*100)+"%"+(b.charging?" · charging":"")}u();b.addEventListener("levelchange",u);b.addEventListener("chargingchange",u)}).catch(function(){});
 
 /* ---------- views ---------- */
-var view="home";
-function go(v){view=v;render();if(window.innerWidth<760)$("view").scrollTop=0}
-function navHTML(cls){return VIEWS.map(function(v){var b=v[0]==="tasks"&&openTasks().length?'<span class="bdg">'+openTasks().length+"</span>":"";return '<button class="'+cls+(view===v[0]?" on":"")+'" data-go="'+v[0]+'">'+icon(v[0])+"<span>"+(cls==="nav"?v[1].toUpperCase():v[1])+"</span>"+(cls==="nav"?b:"")+"</button>"}).join("")}
-function briefCard(){var n=new Date(),ev=eventsOn(n).length,dt=dueToday().length,op=openTasks().length+S.remote.tasks.length;
-  var b=S.remote.brief&&S.remote.brief.text?S.remote.brief.text:"";
-  return '<div class="card"><div class="lbl">Daily Brief</div><div class="big" id="bigClock">'+fmtTime(n)+'</div><div class="greet">Good '+partOfDay()+', Luke</div><div class="muted">'+fmtDate(n)+'</div>'+
-  '<div class="stats"><div class="stat"><b>'+dt+'</b><span>DUE</span></div><div class="stat"><b>'+ev+'</b><span>EVENTS</span></div><div class="stat"><b>'+op+'</b><span>OPEN</span></div></div>'+(b?'<div style="color:var(--cy)">'+esc(b)+"</div>":"")+"</div>"}
-function renderRight(){var el=$("right");if(!el)return;var ot=openTasks();
-  el.innerHTML=briefCard()+
-  '<div class="card"><div class="lbl">Focus</div>'+(T.end?'<div class="big" id="focusLeft">'+left()+'</div><div class="row" style="margin-top:8px"><button class="btn am" data-act="stoptimer">STOP</button></div>':'<div class="row"><button class="btn" data-timer="1500">25 MIN</button><button class="btn" data-timer="900">15</button><button class="btn" data-timer="300">5</button></div>')+"</div>"+
-  '<div class="card"><div class="lbl">Open Tasks</div>'+(ot.length||S.remote.tasks.length?ot.slice(0,6).map(function(t){return '<div class="item"><button class="ck" data-done="'+t.id+'"></button><div class="tt">'+esc(t.title)+(t.due?'<div class="due">'+dueLabel(t.due)+"</div>":"")+"</div></div>"}).join("")+S.remote.tasks.slice(0,4).map(function(t){return '<div class="item"><span class="ck" style="border-color:var(--ok)"></span><div class="tt">'+esc(t.title)+'<div class="due" style="color:var(--ok)">From Chief of Staff'+(t.due?" · "+dueLabel(t.due):"")+"</div></div></div>"}).join(""):'<div class="muted">No open tasks.</div>')+"</div>"+
-  '<div class="muted" style="font-size:13px;line-height:1.7;padding:0 4px">'+(linkState==="ok"?"Chief of Staff linked":linkState==="pair"?'<a href="#" data-act="pair" style="color:var(--am)">Link Chief of Staff</a>':"Chief of Staff: connecting…")+"<br>Built-in brain online<br>Voice "+(SR?"ready":"not supported here")+"</div>";
-  $("side").innerHTML=navHTML("nav")+'<div class="foot">Tap the reactor to talk.<br>Say "what\'s my day" or ask anything.</div>';$("bnav").innerHTML=navHTML("");
+var view="home",assistOpen=window.innerWidth>=1100,panelMode="intro";
+var calMode=window.innerWidth<900?"month":"week",calAnchor=new Date(),calSel=new Date(),qry="";
+S.set.cal=Object.assign({ev:1,tk:1,cos:1,nt:1},S.set.cal||{});
+function pad2(n){return ("0"+n).slice(-2)}
+function ymd(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())}
+function dayStart(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
+function weekStart(d){var x=dayStart(d);x.setDate(x.getDate()-x.getDay());return x}
+function shortStamp(d){return d.toLocaleString([], {month:"numeric",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}
+function go(v){view=v;if(window.innerWidth<900&&v!=="messages")assistOpen=false;render();var vw=$("view");if(vw&&v!=="calendar")vw.scrollTop=0}
+
+/* calendar data */
+function itemsOn(d){var c=S.set.cal,out=[];
+  if(c.ev)eventsOn(d).forEach(function(e){out.push({k:"ev",id:e.id,title:e.title,at:new Date(e.at)})});
+  if(c.tk)S.tasks.forEach(function(t){if(t.due&&!t.done&&sameDay(t.due,d))out.push({k:"tk",id:t.id,title:t.title,at:new Date(t.due)})});
+  if(c.cos)S.remote.tasks.forEach(function(t){if(t.due&&sameDay(t.due,d))out.push({k:"cos",id:t.id||"",title:t.title,at:new Date(t.due)})});
+  if(c.nt)S.notes.forEach(function(n){if(sameDay(n.at,d))out.push({k:"nt",id:n.id,title:String(n.text).slice(0,40),at:new Date(n.at)})});
+  return out.sort(function(a,b){return a.at-b.at})}
+function upcoming(){var s=dayStart(new Date()),out=[];
+  S.events.forEach(function(e){var a=new Date(e.at);if(a>=s)out.push({k:"ev",id:e.id,title:e.title,at:a})});
+  S.tasks.forEach(function(t){if(t.due&&!t.done){var a=new Date(t.due);if(a>=s)out.push({k:"tk",id:t.id,title:t.title,at:a})}});
+  S.remote.tasks.forEach(function(t){if(t.due){var a=new Date(t.due);if(a>=s)out.push({k:"cos",id:t.id||"",title:t.title,at:a})}});
+  return out.sort(function(a,b){return a.at-b.at})}
+function upHTML(){var q=qry.trim().toLowerCase(),list=upcoming();
+  if(q){list=list.filter(function(x){return x.title.toLowerCase().indexOf(q)>=0});S.notes.forEach(function(n){if(String(n.text).toLowerCase().indexOf(q)>=0)list.push({k:"nt",id:n.id,title:String(n.text).slice(0,40),at:new Date(n.at)})})}
+  list=list.slice(0,12);
+  return list.length?list.map(function(x){return '<button class="upc" data-open="'+x.k+'|'+x.at.toISOString()+'"><b>'+esc(x.title)+'</b><span>'+(x.k==="nt"?"Note · ":x.k==="cos"?"Chief of Staff · ":"")+shortStamp(x.at)+'</span></button>'}).join(""):'<div class="upc" style="cursor:default"><span>'+(q?"Nothing matches.":"Nothing coming up.")+'</span></div>'}
+
+/* shell: rail, side panel, bottom nav, dock */
+function railBtn(v,cls){var b=v[0]==="tasks"&&openTasks().length?'<span class="bdg">'+openTasks().length+'</span>':"";return '<button class="'+cls+(view===v[0]?" on":"")+'" data-go="'+v[0]+'" title="'+v[1]+'" aria-label="'+v[1]+'">'+icon(v[0])+b+'</button>'}
+var PRIMARY={home:["mic","Talk to JARVIS","voice"],messages:["mic","Talk to JARVIS","voice"],calendar:["plus","Add Event","newev"],tasks:["plus","New Task","focustask"],notes:["plus","New Note","focusnote"],files:["plus","Add Files","pickfile"],settings:["check","Link Chief of Staff","pair"]};
+var CALS=[["ev","Events"],["tk","My tasks"],["cos","Chief of Staff"],["nt","Notes"]];
+function sideHTML(){var p=PRIMARY[view]||PRIMARY.home;
+  return '<button class="pri" data-act="'+p[2]+'">'+icon(p[0])+" "+p[1]+'</button>'+
+  '<button class="sec" data-act="lock">'+icon("lock")+' Lock screen</button>'+
+  '<label class="srch">'+icon("search")+'<input id="searchIn" placeholder="Search events…" autocomplete="off" value="'+esc(qry)+'"></label>'+
+  (view==='home'||view==='calendar'?'<div class="sh">Calendars</div>'+CALS.map(function(c){var on=S.set.cal[c[0]];return '<button class="chk" data-ctog="'+c[0]+'" aria-pressed="'+(on?"true":"false")+'"><span class="cb'+(on?" on":"")+'">'+(on?icon("check"):"")+'</span><span class="cd c-'+c[0]+'"></span>'+c[1]+'</button>'}).join(""):"")+
+  '<div class="sh">Upcoming Events</div><div id="upList">'+upHTML()+'</div>'}
+var DOCK=[["sparkle","act","toggleassist","JARVIS assistant"],["mic","act","voice","Talk to JARVIS"],["messages","go","messages","Messages"],["tasks","go","tasks","Tasks"],["pencil","go","notes","Notes"],["search","act","focussearch","Search"],["menu","go","settings","Settings"]];
+function renderDock(){var h=DOCK.map(function(d){var on=(d[2]==="toggleassist"&&assistOpen&&view!=="messages")||(d[1]==="go"&&view===d[2])||(d[2]==="voice"&&V.on);return '<button class="dk'+(on?" on":"")+'" data-'+(d[1]==="go"?"go":"act")+'="'+d[2]+'" title="'+d[3]+'" aria-label="'+d[3]+'">'+icon(d[0])+'</button>'}).join("");var el=$("dock");if(el&&el.getAttribute("data-h")!==h){el.setAttribute("data-h",h);el.innerHTML=h}}
+function renderSide(){
+  $("rail").innerHTML='<div class="pillg">'+VIEWS.slice(0,6).map(function(v){return railBtn(v,"rb")}).join("")+'</div><div class="pillg">'+railBtn(VIEWS[6],"rb")+'<button class="rb" data-act="lock" title="Lock screen" aria-label="Lock screen">'+icon("lock")+'</button></div>';
+  $("bnav").innerHTML=VIEWS.map(function(v){return railBtn(v,"")}).join("");
+  var s=$("side");
+  if(document.activeElement&&document.activeElement.id==="searchIn"){var ul=$("upList");if(ul)ul.innerHTML=upHTML()}else s.innerHTML=sideHTML();
+  renderDock();
 }
-function render(){
-  var v=$("view"),h="";
-  $("composer").style.display=(view==="home"||view==="messages")?"":"none";
-  if(view==="home"){
-    h='<div class="hero"><div class="reactor '+rstate+'" id="reactor" role="button" tabindex="0" aria-label="Tap to talk to JARVIS">'+reactorSVG()+'</div><div class="rstat" id="rstat"></div><div class="interim" id="interim"></div></div>'+
-    '<div class="chips"><button class="btn" data-say="What\'s my day">MY DAY</button><button class="btn" data-go="tasks">TASKS</button><button class="btn" data-go="calendar">CALENDAR</button><button class="btn" data-go="notes">NOTES</button><button class="btn am" data-go="messages">MESSAGES</button></div>'+
-    '<div class="narrow-only" style="margin-bottom:14px">'+briefCard()+'</div>'+
-    '<div class="grid4"><div class="card tile" data-go="tasks"><div class="lbl">Tasks</div><b>'+openTasks().length+'</b><div class="muted">open</div></div><div class="card tile" data-go="calendar"><div class="lbl">Today</div><b>'+eventsOn(new Date()).length+'</b><div class="muted">events</div></div><div class="card tile" data-go="notes"><div class="lbl">Notes</div><b>'+S.notes.length+'</b><div class="muted">saved</div></div><div class="card tile" data-go="messages"><div class="lbl">Messages</div><b>'+S.chat.filter(function(m){return m.who==="cos"}).length+'</b><div class="muted">from Chief</div></div></div>'+
-    '<div class="card"><div class="lbl">Conversation</div><div class="chat" id="chatBox"></div></div>';
-  } else if(view==="messages"){
-    h='<h1 class="vt">MESSAGES</h1><p class="sub">Chat with JARVIS and your Chief of Staff. Quick things get answered instantly; everything else goes to Chief of Staff and the reply shows up here.</p><div class="hero" style="padding:0 0 10px"><div class="reactor '+rstate+'" id="reactor" role="button" tabindex="0" style="width:110px;height:110px">'+reactorSVG()+'</div><div class="rstat" id="rstat"></div><div class="interim" id="interim"></div></div><div class="chat" id="chatBox"></div>';
-  } else if(view==="tasks"){
-    var ot=S.tasks.filter(function(t){return !t.done}),dn=S.tasks.filter(function(t){return t.done});
-    h='<h1 class="vt">TASKS</h1><p class="sub">Try typing "finish essay tomorrow at 4".</p><div class="row" style="margin-bottom:14px"><input class="inp" id="taskIn" placeholder="Add a task…" style="flex:1"><button class="btn am" data-act="addtask">ADD</button></div>'+
-    '<div class="card"><div class="lbl">Open · '+ot.length+'</div>'+(ot.map(taskRow).join("")||'<div class="muted">Nothing open. Nice.</div>')+"</div>"+
-    (S.remote.tasks.length?'<div class="card" style="margin-top:14px"><div class="lbl">From Chief of Staff</div>'+S.remote.tasks.map(function(t){return '<div class="item"><div class="tt">'+esc(t.title)+(t.due?'<div class="due">'+dueLabel(t.due)+"</div>":"")+(t.note?'<div class="muted" style="font-size:13px">'+esc(t.note)+"</div>":"")+"</div></div>"}).join("")+"</div>":"")+
-    (dn.length?'<div class="card" style="margin-top:14px"><div class="lbl">Done · '+dn.length+'</div>'+dn.slice(0,20).map(taskRow).join("")+'<div class="row" style="margin-top:10px"><button class="btn red" data-act="cleardone">CLEAR DONE</button></div></div>':"");
-  } else if(view==="notes"){
-    h='<h1 class="vt">NOTES</h1><p class="sub">Saved on this device.</p><div class="card" style="margin-bottom:14px"><textarea class="inp" id="noteIn" rows="3" placeholder="Write a note…"></textarea><div class="row" style="margin-top:8px"><button class="btn am" data-act="addnote">SAVE NOTE</button></div></div><div class="notes">'+
-    (S.notes.map(function(n){return '<div class="card note"><div class="lbl">'+new Date(n.at).toLocaleDateString([], {month:"short",day:"numeric"})+'</div>'+esc(n.text)+'<div class="row" style="margin-top:8px;justify-content:flex-end"><button class="x" data-delnote="'+n.id+'" title="Delete">×</button></div></div>'}).join("")||'<div class="muted">No notes yet. Say "take a note…" to the reactor.</div>')+"</div>";
-  } else if(view==="calendar"){h=calHTML()}
-  else if(view==="files"){h='<h1 class="vt">FILES</h1><p class="sub">Keep files on this device (homework, PDFs, images). They stay in this browser only.</p><div class="card" style="margin-bottom:14px"><input type="file" id="fileIn" multiple class="inp"></div><div class="card"><div class="lbl">Stored files</div><div id="fileList" class="muted">Loading…</div></div>';setTimeout(listFiles,0)}
-  else if(view==="settings"){h=settingsHTML()}
-  v.innerHTML=h;renderRight();renderChat();setState(rstate);
-}
-function taskRow(t){return '<div class="item'+(t.done?" done":"")+'"><button class="ck'+(t.done?" on":"")+'" data-done="'+t.id+'">'+(t.done?"✓":"")+'</button><div class="tt">'+esc(t.title)+(t.due?'<div class="due">'+dueLabel(t.due)+"</div>":"")+'</div><button class="x" data-deltask="'+t.id+'" title="Delete">×</button></div>'}
-var calM=new Date();calM.setDate(1);var calSel=new Date();
+
+/* assistant card */
+function tile(ic,cls,t,d,attr){return '<button class="tile" '+attr+'><span class="ti '+cls+'">'+icon(ic)+'</span><div><b>'+t+'</b><span>'+d+'</span></div></button>'}
+function introHTML(){
+  return '<div class="intro"><div class="hi"><span class="logo"></span><div><h2>Hi there!</h2><p>I\'m JARVIS, your assistant for quick answers, tasks and notes — and a direct line to your Chief of Staff.</p></div></div>'+
+  '<div class="tiles">'+tile("sparkle","t-in","My Day","Today's brief, out loud",'data-say="What\'s my day"')+tile("tasks","t-gr","Tasks","Add or check things off",'data-go="tasks"')+tile("pencil","t-mg","Notes","Jot something down",'data-go="notes"')+tile("volume","t-bl","Talk","Start a voice chat",'data-act="voice"')+'</div>'+
+  '<div class="tip"><b>Tip:</b> Say "tell Chief of Staff…" to pass something along.<br>Tap the green mic to talk, tap it again to stop.</div>'+(S.chat.length?'<button class="link" data-act="openchat">Continue conversation</button>':"")+'</div>'}
+function applyAssist(rebuild){var as=$("assist"),docked=view==="messages",mode=docked?"chat":panelMode,vis=docked||assistOpen;
+  as.classList.toggle("on",vis);document.body.classList.toggle("ao",vis&&!docked);as.classList.toggle("docked",docked);as.classList.toggle("chatmode",mode==="chat");
+  if(rebuild||as.getAttribute("data-m")!==mode){as.setAttribute("data-m",mode);$("abody").innerHTML=mode==="chat"?'<div class="chat" id="chatBox"></div>':introHTML();if(mode==="chat")renderChat()}
+  renderDock()}
+function showChat(){assistOpen=true;panelMode="chat";applyAssist(false);renderChat()}
+function openAssist(){assistOpen=true;applyAssist(false)}
+
+/* page pieces */
+function pageHead(t,s){return '<div class="card phead"><h1>'+t+'</h1>'+(s?'<p>'+s+'</p>':"")+'</div>'}
+function taskRow(t){return '<div class="item'+(t.done?" done":"")+'"><button class="ck'+(t.done?" on":"")+'" data-done="'+t.id+'" aria-label="Toggle done">'+(t.done?icon("check"):"")+'</button><div class="tt">'+esc(t.title)+(t.due?'<div class="due">'+dueLabel(t.due)+"</div>":"")+'</div><button class="x" data-deltask="'+t.id+'" title="Delete">×</button></div>'}
+function homeHTML(){var n=new Date(),ot=openTasks(),up=upcoming().slice(0,5),b=S.remote.brief&&S.remote.brief.text&&!/say hi to chief of staff/i.test(S.remote.brief.text)?S.remote.brief.text:"";
+  var nm=S.chat.filter(function(m){return m.who==="cos"}).length;
+  return '<div class="card hero"><div><h1>Good '+partOfDay()+', Luke</h1><div class="big">'+fmtDate(n)+'</div>'+(b?'<div class="brief">'+esc(b)+'</div>':"")+'</div>'+
+    '<div class="orbbox"><button class="orb" data-act="voice" title="Talk to JARVIS" aria-label="Talk to JARVIS">'+icon("mic")+'</button><div class="rstat"></div><div class="interim"></div></div></div>'+
+    '<div class="stats"><button class="stat" data-go="tasks"><span class="ti t-in">'+icon("tasks")+'</span><div><b>'+ot.length+'</b><span>Open tasks</span></div></button>'+
+    '<button class="stat" data-go="calendar"><span class="ti t-gr">'+icon("calendar")+'</span><div><b>'+eventsOn(n).length+'</b><span>Events today</span></div></button>'+
+    '<button class="stat" data-go="notes"><span class="ti t-mg">'+icon("notes")+'</span><div><b>'+S.notes.length+'</b><span>Notes saved</span></div></button>'+
+    '<button class="stat" data-go="messages"><span class="ti t-bl">'+icon("messages")+'</span><div><b>'+nm+'</b><span>From Chief of Staff</span></div></button></div>'+
+    '<div class="two"><div class="card"><h3>Coming up</h3>'+(up.length?up.map(function(x){return '<button class="upc" style="background:#1f2331" data-open="'+x.k+'|'+x.at.toISOString()+'"><b>'+esc(x.title)+'</b><span>'+shortStamp(x.at)+'</span></button>'}).join(""):'<div class="muted">Nothing coming up. Say "add event dentist Friday at 3 PM".</div>')+'</div>'+
+    '<div style="display:flex;flex-direction:column;gap:14px;min-width:0"><div class="card"><h3>Open tasks</h3>'+(ot.length||S.remote.tasks.length?ot.slice(0,5).map(function(t){return '<div class="item"><button class="ck" data-done="'+t.id+'" aria-label="Mark done"></button><div class="tt">'+esc(t.title)+(t.due?'<div class="due">'+dueLabel(t.due)+"</div>":"")+"</div></div>"}).join("")+S.remote.tasks.slice(0,4).map(function(t){return '<div class="item"><span class="ck" style="border-color:var(--grn)"></span><div class="tt">'+esc(t.title)+'<div class="due" style="color:#6fe0a0">From Chief of Staff'+(t.due?" · "+dueLabel(t.due):"")+"</div></div></div>"}).join(""):'<div class="muted">No open tasks.</div>')+'</div>'+
+    '<div class="card"><h3>Focus timer</h3>'+(T.end?'<div class="row"><b id="focusLeft" style="font-size:30px;font-weight:700;margin-right:auto">'+left()+'</b><button class="btn am" data-act="stoptimer">Stop</button></div>':'<div class="row"><button class="btn" data-timer="1500">25 min</button><button class="btn" data-timer="900">15 min</button><button class="btn" data-timer="300">5 min</button></div>')+'</div></div></div>'}
+function tasksHTML(){var ot=S.tasks.filter(function(t){return !t.done}),dn=S.tasks.filter(function(t){return t.done});
+  return pageHead("Tasks",'Try typing "finish essay tomorrow at 4".')+'<div class="row" style="flex-wrap:nowrap"><input class="inp" id="taskIn" placeholder="Add a task…" style="flex:1"><button class="pbtn" data-act="addtask">'+icon("plus")+' Add</button></div>'+
+  '<div class="card"><h3>Open · '+ot.length+'</h3>'+(ot.map(taskRow).join("")||'<div class="muted">Nothing open. Nice.</div>')+"</div>"+
+  (S.remote.tasks.length?'<div class="card"><h3>From Chief of Staff</h3>'+S.remote.tasks.map(function(t){return '<div class="item"><div class="tt">'+esc(t.title)+(t.due?'<div class="due">'+dueLabel(t.due)+"</div>":"")+(t.note?'<div class="due">'+esc(t.note)+"</div>":"")+"</div></div>"}).join("")+"</div>":"")+
+  (dn.length?'<div class="card"><h3>Done · '+dn.length+'</h3>'+dn.slice(0,20).map(taskRow).join("")+'<div class="row" style="margin-top:12px"><button class="btn red" data-act="cleardone">Clear done</button></div></div>':"")}
+function notesHTML(){return pageHead("Notes","Saved on this device.")+'<div class="card"><textarea class="inp" id="noteIn" rows="3" placeholder="Write a note…"></textarea><div class="row" style="margin-top:10px"><button class="pbtn" data-act="addnote">Save note</button></div></div><div class="notes">'+
+  (S.notes.map(function(n){return '<div class="card note"><div class="muted" style="font-size:12.5px;margin-bottom:6px">'+new Date(n.at).toLocaleDateString([], {month:"short",day:"numeric"})+'</div>'+esc(n.text)+'<div class="row" style="margin-top:8px;justify-content:flex-end"><button class="x" data-delnote="'+n.id+'" title="Delete">×</button></div></div>'}).join("")||'<div class="muted">No notes yet. Say "take a note…" to JARVIS.</div>')+"</div>"}
+function filesHTML(){return pageHead("Files","Keep files on this device (homework, PDFs, images). They stay in this browser only.")+'<div class="card"><input type="file" id="fileIn" multiple class="inp"></div><div class="card"><h3>Stored files</h3><div id="fileList" class="muted">Loading…</div></div>'}
+function messagesHTML(){return pageHead("Messages","Chat with JARVIS and your Chief of Staff. Quick things get answered instantly; everything else goes to Chief of Staff and the reply shows up here.")+'<div id="dockSlot"></div>'}
+
+/* calendar */
+function calTitle(){return calAnchor.toLocaleDateString([], {month:"long",year:"numeric"})}
+function pillHTML(x){return '<button class="pl p-'+x.k+'" data-pill="'+x.k+':'+esc(x.id)+'" title="'+esc(x.title)+'">'+icon(x.k==="ev"?"video":x.k==="tk"?"tasks":x.k==="cos"?"messages":"notes")+esc(x.title)+'</button>'}
+function weekHTML(){
+  var ws=weekStart(calAnchor),days=[],i,today=new Date(),nowH=today.getHours();
+  for(i=0;i<7;i++){var d=new Date(ws);d.setDate(ws.getDate()+i);days.push(d)}
+  var head='<div class="wk-head">'+days.map(function(d){return '<div class="wh'+(sameDay(d,today)?" td":"")+(sameDay(d,calSel)?" pk":"")+'" data-day="'+d.toISOString()+'"><span>'+d.toLocaleDateString([], {weekday:"short"})+'</span><b>'+d.getDate()+'</b></div>'}).join("")+'</div>';
+  var cols=days.map(function(d){var its=itemsOn(d),isT=sameDay(d,today),h="";
+    for(var hr=0;hr<24;hr++){var inh=its.filter(function(x){return x.at.getHours()===hr});
+      h+='<div class="cell" data-sd="'+d.toISOString()+'" data-sh="'+hr+'"><span class="tl">'+pad2(hr)+':00</span>'+inh.map(pillHTML).join("")+(isT&&hr===nowH?'<i class="nowl" style="top:'+Math.round(today.getMinutes()/60*100)+'%"></i>':"")+'</div>'}
+    return '<div class="col">'+h+'</div>'}).join("");
+  return '<div class="wkwrap">'+head+'<div class="wk">'+cols+'</div></div>'}
+function monthHTML(){
+  var y=calAnchor.getFullYear(),m=calAnchor.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),cells="",today=new Date();
+  ["SUN","MON","TUE","WED","THU","FRI","SAT"].forEach(function(d){cells+='<div class="mh">'+d+"</div>"});
+  for(var i=0;i<42;i++){var d=new Date(start);d.setDate(start.getDate()+i);var its=itemsOn(d),ps=its.slice(0,3).map(function(x){return '<span class="mp p-'+x.k+'">'+esc(x.title)+'</span>'}).join("");
+    cells+='<div class="mday'+(d.getMonth()!==m?" o":"")+(sameDay(d,today)?" td":"")+(sameDay(d,calSel)?" pk":"")+'" data-day="'+d.toISOString()+'"><span class="n">'+d.getDate()+'</span><div>'+ps+(its.length>3?'<div class="more">+'+(its.length-3)+' more</div>':"")+'</div></div>'}
+  var its2=itemsOn(calSel);
+  return '<div class="mgrid">'+cells+'</div><div class="card" style="margin:14px;border-radius:20px"><h3>'+fmtDate(calSel)+'</h3>'+(its2.map(function(x){return '<div class="item"><span class="cd c-'+x.k+'"></span><div class="tt">'+esc(x.title)+'<div class="due">'+fmtTime(x.at)+'</div></div>'+(x.k==="ev"?'<button class="x" data-delev="'+x.id+'" title="Delete">×</button>':"")+'</div>'}).join("")||'<div class="muted">Nothing this day.</div>')+'<div class="row" style="margin-top:12px"><button class="btn am" data-act="newev">'+icon("plus")+' Add event</button></div></div>'}
 function calHTML(){
-  var y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),cells="",today=new Date();
-  ["SUN","MON","TUE","WED","THU","FRI","SAT"].forEach(function(d){cells+='<div class="h">'+d+"</div>"});
-  for(var i=0;i<42;i++){var d=new Date(start);d.setDate(start.getDate()+i);var ev=eventsOn(d).length,tk=S.tasks.concat(S.remote.tasks).filter(function(t){return t.due&&!t.done&&sameDay(t.due,d)}).length,dots="";
-    for(var a=0;a<Math.min(ev,4);a++)dots+="<i></i>";for(var b=0;b<Math.min(tk,4);b++)dots+='<i class="t"></i>';
-    cells+='<div class="day'+(d.getMonth()!==m?" o":"")+(sameDay(d,today)?" td":"")+(sameDay(d,calSel)?" sel":"")+'" data-day="'+d.toISOString()+'">'+d.getDate()+'<div class="ds">'+dots+"</div></div>"}
-  var sel=eventsOn(calSel),st=S.tasks.concat(S.remote.tasks).filter(function(t){return t.due&&!t.done&&sameDay(t.due,calSel)});
-  return '<h1 class="vt">CALENDAR</h1><p class="sub">Cyan dots are events, amber dots are tasks.</p><div class="row" style="margin-bottom:12px"><button class="btn" data-cal="-1">‹</button><div style="font:700 15px var(--hud);letter-spacing:.14em;flex:1;text-align:center">'+calM.toLocaleDateString([], {month:"long",year:"numeric"}).toUpperCase()+'</div><button class="btn" data-cal="1">›</button></div><div class="cal">'+cells+'</div>'+
-  '<div class="card" style="margin-top:16px"><div class="lbl">'+fmtDate(calSel)+'</div>'+(sel.map(function(e){return '<div class="item"><div class="tt">'+esc(e.title)+'<div class="due">'+fmtTime(new Date(e.at))+'</div></div><button class="x" data-delev="'+e.id+'">×</button></div>'}).join("")+st.map(function(t){return '<div class="item"><div class="tt">'+esc(t.title)+'<div class="due">Task due '+fmtTime(new Date(t.due))+"</div></div></div>"}).join("")||'<div class="muted">Nothing this day.</div>')+
-  '<div class="row" style="margin-top:12px"><input class="inp" id="evIn" placeholder="Event name" style="flex:2;min-width:140px"><input class="inp" id="evTime" type="time" value="16:00" style="flex:1;min-width:110px"><button class="btn am" data-act="addev">ADD EVENT</button></div></div>';
-}
+  return '<div class="card calhead"><button class="pbtn sq" data-cal="-1" aria-label="Previous">'+icon("chevL")+'</button><button class="pbtn" data-act="caltoday">Today</button><button class="pbtn sq" data-cal="1" aria-label="Next">'+icon("chevR")+'</button><h2>'+calTitle()+'</h2><span class="sp"></span><button class="pbtn mob-only" data-act="newev">'+icon("plus")+' Add</button>'+
+  '<select class="sel" id="calMode" aria-label="Calendar view"><option value="week"'+(calMode==="week"?" selected":"")+'>Week</option><option value="month"'+(calMode==="month"?" selected":"")+'>Month</option></select></div>'+
+  '<div class="gridcard" id="gridc">'+(calMode==="week"?weekHTML():monthHTML())+'</div>'}
+function scrollGrid(){var g=$("gridc");if(!g||calMode!=="week")return;var hr=new Date().getHours(),best=null;
+  var cells=g.querySelectorAll(".cell");for(var i=0;i<cells.length;i++){if(cells[i].querySelector(".pl")){var h=+cells[i].getAttribute("data-sh");if(best===null||h<best)best=h}}
+  if(best===null)best=Math.max(0,hr-2);else best=Math.max(0,best-1);
+  var c=g.querySelector('.cell[data-sh="'+best+'"]');if(c)g.scrollTop=Math.max(0,c.offsetTop-52)}
+
+/* dialogs */
+function openDlg(html){var d=$("dlg");d.innerHTML='<div class="dcard">'+html+'</div>';d.classList.add("on")}
+function closeDlg(){var d=$("dlg");d.classList.remove("on");d.innerHTML=""}
+function newEvDlg(day,hr){var d=day?new Date(day):new Date(calSel),t=(hr===null||hr===undefined||isNaN(hr))?"16:00":pad2(hr)+":00";
+  openDlg('<h3>Add event</h3><div class="f"><label>Event name</label><input class="inp" id="evIn" placeholder="e.g. Basketball practice" autocomplete="off"></div><div class="row" style="flex-wrap:nowrap;margin-top:0;justify-content:stretch"><div class="f" style="flex:1"><label>Date</label><input class="inp" id="evDate" type="date" value="'+ymd(d)+'"></div><div class="f" style="width:140px"><label>Time</label><input class="inp" id="evTime" type="time" value="'+t+'"></div></div><div class="row"><button class="btn" data-act="closedlg">Cancel</button><button class="btn am" data-act="addev">Add event</button></div>');
+  setTimeout(function(){var e=$("evIn");if(e)e.focus()},60)}
+function evDlg(id){var e=S.events.filter(function(x){return x.id===id})[0];if(!e)return;
+  openDlg('<h3>'+esc(e.title)+'</h3><p class="muted" style="margin:0">'+fmtDate(new Date(e.at))+' · '+fmtTime(new Date(e.at))+'</p><div class="row"><button class="btn red" data-delev="'+e.id+'">Delete</button><button class="btn" data-act="closedlg">Close</button></div>')}
+
+/* settings */
 function settingsHTML(){
   var vs=voices.filter(function(v){return /^en/i.test(v.lang)}).sort(function(a,b){return voiceScore(b)-voiceScore(a)}),bv=bestVoice();
-  return '<h1 class="vt">SETTINGS</h1><p class="sub">'+VERSION+'</p>'+
-  '<div class="card"><div class="lbl">Chief of Staff link</div><div class="set"><div>Status: <b style="color:'+(linkState==="ok"?"var(--ok)":"var(--am)")+'">'+(linkState==="ok"?"Linked":linkState==="pair"?"Not linked on this device":linkState==="off"?"Offline":"Checking…")+'</b><div class="muted">Messages go straight to Chief of Staff through your JARVIS server. Mail is never opened.</div></div><button class="btn am" data-act="pair">'+(linkState==="ok"?"RE-LINK":"LINK")+'</button></div></div>'+
-  '<div class="card" style="margin-top:14px"><div class="lbl">Voice</div><div class="set"><div>Voice<div class="muted">Best available: '+esc(bv?bv.name:"none found")+'</div></div><select class="inp" id="voiceSel" style="max-width:260px"><option value="">Automatic (British male)</option>'+vs.map(function(v){return '<option value="'+esc(v.voiceURI)+'"'+(S.set.voice===v.voiceURI?" selected":"")+">"+esc(v.name+" ("+v.lang+")")+"</option>"}).join("")+'</select></div>'+
+  return pageHead("Settings",VERSION)+
+  '<div class="card"><h3>Chief of Staff link</h3><div class="set f"><div>Status: <b style="color:'+(linkState==="ok"?"var(--grn)":"#ff8f93")+'">'+(linkState==="ok"?"Linked":linkState==="pair"?"Not linked on this device":linkState==="off"?"Offline":"Checking…")+'</b><div class="muted">Messages go straight to Chief of Staff through your JARVIS server. Mail is never opened.</div></div><button class="btn am" data-act="pair">'+(linkState==="ok"?"Re-link":"Link")+'</button></div></div>'+
+  '<div class="card"><h3>Voice</h3><div class="set f"><div>Voice<div class="muted">Best available: '+esc(bv?bv.name:"none found")+'</div></div><select class="sel" id="voiceSel" style="min-width:0;max-width:280px"><option value="">Automatic (British male)</option>'+vs.map(function(v){return '<option value="'+esc(v.voiceURI)+'"'+(S.set.voice===v.voiceURI?" selected":"")+">"+esc(v.name+" ("+v.lang+")")+"</option>"}).join("")+'</select></div>'+
   '<div class="set"><div>Speed <span class="muted" id="rateV">'+S.set.rate+'</span></div><input type="range" id="rateIn" min="0.8" max="1.2" step="0.02" value="'+S.set.rate+'"></div>'+
   '<div class="set"><div>Pitch <span class="muted" id="pitchV">'+S.set.pitch+'</span></div><input type="range" id="pitchIn" min="0.8" max="1.2" step="0.02" value="'+S.set.pitch+'"></div>'+
   '<div class="set"><div>Read every reply aloud<div class="muted">Off = only in voice mode.</div></div><input type="checkbox" id="readAll"'+(S.set.readAll?" checked":"")+'></div>'+
-  '<div class="set"><div>Test<div class="muted">On iPhone, the best voices are in Settings › Accessibility › Spoken Content › Voices › English (UK) — download "Daniel (Enhanced)" or "Arthur (Premium)".</div></div><button class="btn" data-act="testvoice">TEST VOICE</button></div></div>'+
-  '<div class="card" style="margin-top:14px"><div class="lbl">Lock screen</div><div class="set"><div>Lock after idle</div><select class="inp" id="idleSel" style="max-width:160px">'+[[1,"1 minute"],[3,"3 minutes"],[5,"5 minutes"],[10,"10 minutes"],[0,"Never"]].map(function(o){return '<option value="'+o[0]+'"'+(+S.set.idle===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+'</select></div>'+
-  '<div class="set"><div>Unlock code<div class="muted">'+(S.set.pin?"On — 4 to 8 digits needed to unlock.":"Off — a tap unlocks.")+'</div></div><div class="row"><input class="inp" id="pinIn" inputmode="numeric" maxlength="8" placeholder="New code" style="width:120px"><button class="btn" data-act="setpin">SET</button>'+(S.set.pin?'<button class="btn red" data-act="clearpin">REMOVE</button>':"")+'</div></div>'+
-  '<div class="set"><div>Show lock screen now</div><button class="btn am" data-act="lock">LOCK</button></div></div>'+
-  '<div class="card" style="margin-top:14px"><div class="lbl">This device</div><div class="set"><div>Clear tasks, notes, events and chat saved on this device</div><button class="btn red" data-act="wipe">CLEAR</button></div></div>';
+  '<div class="set"><div>Test<div class="muted">On iPhone, the best voices are in Settings › Accessibility › Spoken Content › Voices › English (UK) — download "Daniel (Enhanced)" or "Arthur (Premium)".</div></div><button class="btn" data-act="testvoice">'+icon("volume")+' Test voice</button></div></div>'+
+  '<div class="card"><h3>Lock screen</h3><div class="set f"><div>Lock after idle</div><select class="sel" id="idleSel" style="min-width:0;width:160px">'+[[1,"1 minute"],[3,"3 minutes"],[5,"5 minutes"],[10,"10 minutes"],[0,"Never"]].map(function(o){return '<option value="'+o[0]+'"'+(+S.set.idle===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+'</select></div>'+
+  '<div class="set"><div>Unlock code<div class="muted">'+(S.set.pin?"On — 4 to 8 digits needed to unlock.":"Off — a tap unlocks.")+'</div></div><div class="row"><input class="inp" id="pinIn" inputmode="numeric" maxlength="8" placeholder="New code" style="width:120px"><button class="btn" data-act="setpin">Set</button>'+(S.set.pin?'<button class="btn red" data-act="clearpin">Remove</button>':"")+'</div></div>'+
+  '<div class="set"><div>Show lock screen now</div><button class="btn am" data-act="lock">'+icon("lock")+' Lock</button></div></div>'+
+  '<div class="card"><h3>This device</h3><div class="set f"><div>Clear tasks, notes, events and chat saved on this device</div><button class="btn red" data-act="wipe">Clear</button></div></div>'}
+
+function render(){
+  var v=$("view"),h="",as=$("assist");
+  $("app").appendChild(as);
+  document.body.setAttribute("data-view",view);
+  v.className="view"+(view==="calendar"?" cal":"");
+  if(view==="home")h=homeHTML();
+  else if(view==="messages")h=messagesHTML();
+  else if(view==="tasks")h=tasksHTML();
+  else if(view==="notes")h=notesHTML();
+  else if(view==="calendar")h=calHTML();
+  else if(view==="files")h=filesHTML();
+  else if(view==="settings")h=settingsHTML();
+  v.innerHTML=h;
+  if(view==="messages"&&$("dockSlot"))$("dockSlot").appendChild(as);
+  renderSide();applyAssist(true);setState(rstate);
+  if(view==="files")setTimeout(listFiles,0);
+  if(view==="calendar")scrollGrid();
 }
 
 /* ---------- files (IndexedDB, device only) ---------- */
@@ -615,47 +823,73 @@ function listFiles(){var el=$("fileList");if(!el)return;tx("readonly",function(s
 
 /* ---------- events ---------- */
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-go],[data-act],[data-say],[data-done],[data-deltask],[data-delnote],[data-delev],[data-day],[data-cal],[data-timer],[data-dl],[data-delfile],#reactor");if(!t)return;
-  if(t.id==="reactor"){toggleVoice();return}
+  if(e.target&&e.target.id==="dlg"){closeDlg();return}
+  var t=e.target.closest("[data-go],[data-act],[data-say],[data-done],[data-deltask],[data-delnote],[data-delev],[data-day],[data-cal],[data-timer],[data-dl],[data-delfile],[data-open],[data-pill],[data-sd],[data-ctog]");if(!t)return;
   var a;
   if(a=t.getAttribute("data-go")){go(a);return}
   if(a=t.getAttribute("data-say")){handle(a,false);return}
-  if(a=t.getAttribute("data-timer")){startTimer(+a);renderRight();return}
+  if(a=t.getAttribute("data-timer")){startTimer(+a);return}
   if(a=t.getAttribute("data-done")){var k=S.tasks.filter(function(x){return x.id===a})[0];if(k){k.done=!k.done;save();render()}return}
   if(a=t.getAttribute("data-deltask")){S.tasks=S.tasks.filter(function(x){return x.id!==a});save();render();return}
   if(a=t.getAttribute("data-delnote")){S.notes=S.notes.filter(function(x){return x.id!==a});save();render();return}
-  if(a=t.getAttribute("data-delev")){S.events=S.events.filter(function(x){return x.id!==a});save();render();return}
+  if(a=t.getAttribute("data-delev")){S.events=S.events.filter(function(x){return x.id!==a});save();closeDlg();render();return}
+  if(a=t.getAttribute("data-ctog")){S.set.cal[a]=S.set.cal[a]?0:1;save();render();return}
+  if(a=t.getAttribute("data-open")){var pp=a.split("|");if(pp[0]==="nt"){go("notes");return}var dd=new Date(pp[1]);calSel=dd;calAnchor=new Date(dd);view="calendar";render();return}
+  if(a=t.getAttribute("data-pill")){var q=a.split(":"),kind=q[0],pid=q.slice(1).join(":");if(kind==="ev")evDlg(pid);else if(kind==="nt")go("notes");else go("tasks");return}
+  if(a=t.getAttribute("data-sd")){newEvDlg(a,+t.getAttribute("data-sh"));return}
   if(a=t.getAttribute("data-day")){calSel=new Date(a);render();return}
-  if(a=t.getAttribute("data-cal")){calM.setMonth(calM.getMonth()+(+a));render();return}
+  if(a=t.getAttribute("data-cal")){if(calMode==="week")calAnchor.setDate(calAnchor.getDate()+7*(+a));else{calAnchor.setDate(1);calAnchor.setMonth(calAnchor.getMonth()+(+a))}render();return}
   if(a=t.getAttribute("data-dl")){tx("readonly",function(s){return s.get(a)}).then(function(f){if(!f)return;var u=URL.createObjectURL(f.blob),l=document.createElement("a");l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)});return}
   if(a=t.getAttribute("data-delfile")){tx("readwrite",function(s){return s.delete(a)}).then(listFiles);return}
   a=t.getAttribute("data-act");e.preventDefault();
   if(a==="pair")openPair();
+  else if(a==="voice")toggleVoice();
   else if(a==="voicetab")window.open(STANDALONE_URL+"?voice=1","_blank","noopener");
   else if(a==="stoptimer")stopTimer();
   else if(a==="lock")lock();
+  else if(a==="toggleassist"){if(view!=="messages"){assistOpen=!assistOpen;applyAssist(false)}}
+  else if(a==="openchat"){showChat()}
+  else if(a==="focussearch"){var si=$("searchIn");if(si)si.focus();else toast("Open the calendar to search.")}
+  else if(a==="newev")newEvDlg();
+  else if(a==="closedlg")closeDlg();
+  else if(a==="caltoday"){calAnchor=new Date();calSel=new Date();render()}
+  else if(a==="focustask"){if(view!=="tasks")go("tasks");var ti1=$("taskIn");if(ti1)ti1.focus()}
+  else if(a==="focusnote"){if(view!=="notes")go("notes");var ni=$("noteIn");if(ni)ni.focus()}
+  else if(a==="pickfile"){if(view!=="files")go("files");var fi2=$("fileIn");if(fi2)fi2.click()}
   else if(a==="testvoice")speak("Good "+partOfDay()+", Luke. All systems are online. This is how I'll sound when we talk.");
   else if(a==="addtask"){var p=parseWhen($("taskIn").value);if(p.title){S.tasks.unshift({id:uid(),title:p.title,due:p.due,done:false});save();render();$("taskIn")&&$("taskIn").focus()}}
   else if(a==="cleardone"){S.tasks=S.tasks.filter(function(x){return !x.done});save();render()}
   else if(a==="addnote"){var nv=$("noteIn").value.trim();if(nv){S.notes.unshift({id:uid(),text:nv,at:new Date().toISOString()});save();render()}}
-  else if(a==="addev"){var ti=$("evIn").value.trim(),tm=($("evTime").value||"09:00").split(":");if(ti){var d=new Date(calSel);d.setHours(+tm[0],+tm[1],0,0);S.events.push({id:uid(),title:ti,at:d.toISOString()});save();render()}}
+  else if(a==="addev"){var ti=$("evIn").value.trim(),dv=($("evDate").value||ymd(calSel)).split("-"),tm=($("evTime").value||"09:00").split(":");if(!ti){toast("Give the event a name.");return}
+    var d=new Date(+dv[0],+dv[1]-1,+dv[2],+tm[0],+tm[1],0,0);S.events.push({id:uid(),title:ti,at:d.toISOString()});save();calSel=new Date(d);calAnchor=new Date(d);closeDlg();render();toast("Event added.")}
   else if(a==="setpin"){var pv=$("pinIn").value.trim();if(!/^\d{4,8}$/.test(pv)){toast("Use 4 to 8 digits.");return}sha(pv).then(function(h){S.set.pin=h;save();render();toast("Unlock code set.")})}
   else if(a==="clearpin"){S.set.pin="";save();render();toast("Unlock code removed.")}
   else if(a==="wipe"){if(confirm("Clear everything saved on this device?")){S.tasks=[];S.notes=[];S.events=[];S.chat=[];save();render()}}
 });
-document.addEventListener("keydown",function(e){if(e.target&&e.target.id==="reactor"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();toggleVoice()}if(e.target&&e.target.id==="taskIn"&&e.key==="Enter"){document.querySelector('[data-act="addtask"]').click()}});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("dlg").classList.contains("on")){closeDlg();return}
+  if(e.key==="Enter"&&e.target){if(e.target.id==="taskIn"){var b=document.querySelector('[data-act="addtask"]');if(b)b.click()}else if(e.target.id==="evIn"||e.target.id==="evDate"||e.target.id==="evTime"){var b2=document.querySelector('[data-act="addev"]');if(b2)b2.click()}}});
 document.addEventListener("change",function(e){var id=e.target.id;
   if(id==="voiceSel"){S.set.voice=e.target.value;save();render();speak("Voice changed, sir.")}
+  else if(id==="calMode"){calMode=e.target.value;render()}
   else if(id==="idleSel"){S.set.idle=+e.target.value;save()}
   else if(id==="readAll"){S.set.readAll=e.target.checked;save()}
   else if(id==="fileIn"){var fs=Array.from(e.target.files||[]);Promise.all(fs.map(function(f){if(f.size>25e6){toast(f.name+" is too big (25 MB max).");return null}return tx("readwrite",function(s){return s.put({id:uid(),name:f.name,size:f.size,type:f.type,at:Date.now(),blob:f})})})).then(function(){e.target.value="";listFiles();toast("Saved on this device.")},function(){toast("Couldn't save that file.")})}});
-document.addEventListener("input",function(e){if(e.target.id==="rateIn"){S.set.rate=+e.target.value;$("rateV").textContent=S.set.rate;save()}if(e.target.id==="pitchIn"){S.set.pitch=+e.target.value;$("pitchV").textContent=S.set.pitch;save()}});
+document.addEventListener("input",function(e){var id=e.target.id;
+  if(id==="rateIn"){S.set.rate=+e.target.value;$("rateV").textContent=S.set.rate;save()}
+  else if(id==="pitchIn"){S.set.pitch=+e.target.value;$("pitchV").textContent=S.set.pitch;save()}
+  else if(id==="searchIn"){qry=e.target.value;var ul=$("upList");if(ul)ul.innerHTML=upHTML()}});
 function sendTyped(){var i=$("msgIn"),v=i.value.trim();if(!v)return;i.value="";handle(v,false)}
-$("sendBtn").addEventListener("click",function(e){e.preventDefault();sendTyped()});
+$("sendBtn").innerHTML=icon("send");$("sendBtn").addEventListener("click",function(e){e.preventDefault();sendTyped()});
 $("msgIn").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();sendTyped()}});
 $("micBtn").innerHTML=icon("mic");$("micBtn").addEventListener("click",toggleVoice);
-$("voiceBtn").addEventListener("click",toggleVoice);$("lockBtn").addEventListener("click",lock);
-$("lockReactor").innerHTML=reactorSVG();
+$("voiceBtn").innerHTML=icon("mic");$("voiceBtn").addEventListener("click",toggleVoice);
+$("lockBtn").innerHTML=icon("lock");$("lockBtn").addEventListener("click",lock);
+$("fab").innerHTML=icon("sparkle");$("fab").addEventListener("click",function(){if(view==="messages")return;assistOpen=!assistOpen;applyAssist(false)});
+$("aClose").addEventListener("click",function(){assistOpen=false;applyAssist(false)});
+$("aTips").addEventListener("click",function(){panelMode="intro";applyAssist(true)});
+$("linkBtn").addEventListener("click",function(){if(linkState==="ok")go("settings");else openPair()});
+$("lockReactor").innerHTML=orbSVG();
 
 /* ---------- clock + idle ---------- */
 function sec(){var n=new Date(),c=$("clock");c.innerHTML=n.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+"<small>:"+("0"+n.getSeconds()).slice(-2)+"</small>";var b=$("bigClock");if(b&&n.getSeconds()===0)b.textContent=fmtTime(n);
@@ -663,8 +897,8 @@ function sec(){var n=new Date(),c=$("clock");c.innerHTML=n.toLocaleTimeString([]
 setInterval(sec,1000);
 render();sec();typeLine();lockTick();
 setTimeout(loop,800);
-if(/[?&]voice=1/.test(location.search))toast("Unlock, then tap the reactor to start talking.");
-window.__JARVIS_V4__={handle:handle,brain:brain,chunks:chunks,cleanSpeech:cleanSpeech,state:function(){return {view:view,rstate:rstate,voice:V.on,locked:locked}},unlock:unlock};
+if(/[?&]voice=1/.test(location.search))toast("Unlock, then tap the mic to start talking.");
+window.__JARVIS_V5__={poll:poll,handle:handle,brain:brain,chunks:chunks,cleanSpeech:cleanSpeech,state:function(){return {view:view,rstate:rstate,voice:V.on,locked:locked}},unlock:unlock};
 })();
 </script>
 </body>
