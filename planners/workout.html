@@ -1,0 +1,1718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Workout Planner — Liquid Glass</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7a2f'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+
+:root {
+  --accent: #ff7a2f;
+  --accent-2: #ffb36b;
+  --accent-rgb: 255, 122, 47;
+  --accent-2-rgb: 255, 179, 107;
+  --bg-deep: #070b16;
+  --text: #f8fafc;
+  --text-soft: rgba(241, 245, 249, 0.76);
+  --text-muted: rgba(226, 232, 240, 0.54);
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(255, 255, 255, 0.12) 100%);
+  --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 50%, rgba(255, 255, 255, 0.16) 100%);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-border-soft: rgba(255, 255, 255, 0.18);
+  --glass-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.46),
+    inset 1px 0 1px rgba(255, 255, 255, 0.20),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.24),
+    inset 0 0 28px rgba(var(--accent-rgb), 0.09),
+    0 14px 40px rgba(0, 0, 0, 0.34),
+    0 2px 10px rgba(0, 0, 0, 0.18);
+  --pill-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.44),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.22),
+    0 6px 18px rgba(0, 0, 0, 0.22);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-card: 26px;
+  --radius-pill: 999px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Rich luminous atmospheric backdrop that shows through the clear Liquid Glass */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 15% 10%, #1a2855 0%, #0d1633 45%, #070b16 100%);
+}
+
+.backdrop .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  -webkit-filter: blur(72px);
+  opacity: 0.72;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.backdrop .orb-1 {
+  width: 62vw;
+  height: 62vw;
+  max-width: 680px;
+  max-height: 680px;
+  top: -16%;
+  left: -14%;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.62) 0%, rgba(var(--accent-rgb), 0.14) 55%, transparent 74%);
+  animation: drift1 22s ease-in-out infinite alternate;
+}
+
+.backdrop .orb-2 {
+  width: 56vw;
+  height: 56vw;
+  max-width: 620px;
+  max-height: 620px;
+  top: 22%;
+  right: -18%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.46) 0%, rgba(99, 102, 241, 0.22) 52%, transparent 74%);
+  animation: drift2 26s ease-in-out infinite alternate;
+}
+
+.backdrop .orb-3 {
+  width: 68vw;
+  height: 68vw;
+  max-width: 720px;
+  max-height: 720px;
+  bottom: -24%;
+  left: 16%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.42) 0%, rgba(var(--accent-rgb), 0.24) 48%, transparent 74%);
+  animation: drift3 28s ease-in-out infinite alternate;
+}
+
+.backdrop .orb-4 {
+  width: 38vw;
+  height: 38vw;
+  max-width: 420px;
+  max-height: 420px;
+  top: 52%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.28) 0%, rgba(var(--accent-2-rgb), 0.16) 55%, transparent 75%);
+  animation: drift2 20s ease-in-out infinite alternate-reverse;
+}
+
+.backdrop .horizon {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 40% at 50% 0%, rgba(255, 255, 255, 0.10) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 30%, rgba(4, 7, 15, 0.42) 100%);
+}
+
+@keyframes drift1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(6%, 8%, 0) scale(1.08); }
+}
+@keyframes drift2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-7%, 6%, 0) scale(1.06); }
+}
+@keyframes drift3 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(5%, -7%, 0) scale(1.07); }
+}
+
+/* Main container */
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 14px 44px;
+}
+
+@media (min-width: 720px) {
+  .app { padding: 24px 24px 56px; }
+}
+
+/* Clear Liquid Glass Panel */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease-out), border-color 0.3s ease;
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 28%, transparent 52%, rgba(255, 255, 255, 0.06) 100%);
+  z-index: 0;
+}
+
+.glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Liquid Glass Pill Button */
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--pill-shadow);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.28s var(--spring), background-color 0.2s ease, opacity 0.2s ease;
+  text-decoration: none;
+}
+
+.g-btn:active {
+  transform: scale(0.93);
+}
+
+.g-btn.accent {
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.78) 0%, rgba(var(--accent-rgb), 0.46) 100%);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    0 6px 22px rgba(var(--accent-rgb), 0.36);
+}
+
+.g-btn.icon-only {
+  width: 40px;
+  padding: 0;
+  font-size: 19px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 24px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-link {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 16px;
+  transition: transform 0.28s var(--spring);
+}
+.home-link:active { transform: scale(0.9); }
+
+.brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.brand-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Accent Color Swatches */
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  position: relative;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s var(--spring), border-color 0.2s ease;
+}
+
+.swatch:active { transform: scale(0.86); }
+.swatch.active {
+  transform: scale(1.16);
+  border-color: #ffffff;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.65), 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 14px var(--sw-color);
+}
+
+/* Date Navigation Bar */
+.datebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 22px;
+}
+
+.date-center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+}
+
+.date-label {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.today-pill {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--accent-rgb), 0.24);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  color: #fff;
+  font-weight: 600;
+  transition: transform 0.28s var(--spring), opacity 0.2s ease;
+}
+.today-pill:active { transform: scale(0.92); }
+.today-pill.is-today { opacity: 0.55; }
+
+/* Smooth date transition wrapper */
+.day-stage {
+  transition: opacity 0.22s var(--ease-out), transform 0.26s var(--ease-out);
+  will-change: opacity, transform;
+}
+.day-stage.switching {
+  opacity: 0.22;
+  transform: translate3d(0, 8px, 0);
+}
+
+/* Glass Card Header & Pill */
+.card {
+  padding: 18px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.pill.glow {
+  background: rgba(var(--accent-rgb), 0.26);
+  border-color: rgba(var(--accent-rgb), 0.56);
+  color: #fff;
+}
+
+/* Glass Input */
+.g-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.24);
+  color: var(--text);
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.g-input::placeholder {
+  color: var(--text-muted);
+}
+
+.g-input:focus {
+  border-color: rgba(var(--accent-rgb), 0.78);
+  background: rgba(0, 0, 0, 0.30);
+}
+
+/* Footer */
+.footer {
+  margin-top: 20px;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 22px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 99;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(25, 32, 52, 0.84) 0%, rgba(15, 20, 36, 0.78) 100%);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 14px 36px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 16px, 0) scale(0.95);
+  transition: opacity 0.25s var(--ease-out), transform 0.35s var(--spring);
+}
+.toast.show {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+
+.add-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.add-row .g-btn { white-space: nowrap; flex-shrink: 0; }
+.mini-btn { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.24); font-size: 16px; font-weight: 700; flex-shrink: 0; transition: transform 0.25s var(--spring); }
+.mini-btn:active { transform: scale(0.88); }
+.del-btn { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 17px; flex-shrink: 0; transition: transform 0.25s var(--spring), background-color 0.2s ease, color 0.2s ease; }
+.del-btn:active { transform: scale(0.86); background: rgba(255, 255, 255, 0.12); color: #fff; }
+.hint { margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop .orb { animation: none !important; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Layout */
+.w-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 880px) {
+  .w-layout {
+    grid-template-columns: 420px 1fr;
+    align-items: start;
+  }
+}
+
+.left-col, .right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Score Row */
+.w-score-card {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.w-ring-wrap {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.w-ring-svg {
+  width: 108px;
+  height: 108px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.w-ring-track { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 9; }
+.w-ring-glow  { fill: none; stroke: var(--accent); stroke-width: 13; stroke-linecap: round; opacity: 0.34; filter: blur(6px); -webkit-filter: blur(6px); transition: stroke-dashoffset 0.65s var(--ease-out); }
+.w-ring-fill  { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 0.65s var(--ease-out); }
+
+.w-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.w-ring-num {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.w-ring-lbl {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.w-stats {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stat-box {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.stat-box .s-lbl { font-size: 10.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+.stat-box .s-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+/* Body Map */
+.body-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 6px;
+  border-radius: 22px;
+  background: radial-gradient(75% 75% at 50% 45%, rgba(var(--accent-rgb), 0.12) 0%, rgba(0, 0, 0, 0.20) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.body-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.body-side-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.body-svg {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.body-skin {
+  fill: rgba(255, 255, 255, 0.09);
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 1.4;
+}
+
+.detail {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.muscle {
+  fill: rgba(255, 255, 255, 0.12);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1;
+  cursor: pointer;
+  transition: fill 0.42s var(--ease-out), opacity 0.42s var(--ease-out), stroke 0.3s ease, filter 0.42s var(--ease-out);
+}
+
+.muscle.lvl-1 {
+  fill: rgba(var(--accent-rgb), 0.48);
+  stroke: rgba(255, 255, 255, 0.55);
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.55));
+}
+
+.muscle.lvl-2 {
+  fill: rgba(var(--accent-rgb), 0.78);
+  stroke: rgba(255, 255, 255, 0.80);
+  filter: drop-shadow(0 0 11px rgba(var(--accent-rgb), 0.82));
+}
+
+.muscle.lvl-3 {
+  fill: var(--accent-2);
+  stroke: #ffffff;
+  filter: drop-shadow(0 0 16px rgba(var(--accent-rgb), 1));
+}
+
+.muscle.selected {
+  stroke: #ffffff;
+  stroke-width: 2.2;
+}
+
+.muscle.pulse {
+  animation: musclePulse 0.65s var(--ease-out);
+}
+@keyframes musclePulse {
+  0%   { opacity: 0.45; }
+  45%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+.muscle-info {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.heat-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.heat-key i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Templates */
+.tpl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Workout Exercise Cards */
+.ex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ex-card {
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.ex-card.all-done {
+  background: rgba(var(--accent-rgb), 0.14);
+  border-color: rgba(var(--accent-rgb), 0.48);
+}
+
+.ex-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ex-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.ex-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.m-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-soft);
+}
+
+.sets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.set-pill {
+  min-width: 68px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.24);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.3s var(--spring), background-color 0.22s ease, border-color 0.22s ease, color 0.2s ease;
+}
+
+.set-pill:active { transform: scale(0.90); }
+
+.set-pill.done {
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.90) 0%, rgba(var(--accent-2-rgb), 0.72) 100%);
+  border-color: rgba(255, 255, 255, 0.72);
+  color: #ffffff;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 4px 16px rgba(var(--accent-rgb), 0.45);
+  transform: scale(1.02);
+}
+
+.set-ctrl {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 16px;
+  font-weight: 700;
+  transition: transform 0.25s var(--spring);
+}
+.set-ctrl:active { transform: scale(0.88); }
+
+/* Library & Custom Exercise */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.chip {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  transition: transform 0.25s var(--spring), background-color 0.2s ease, border-color 0.2s ease;
+}
+.chip:active { transform: scale(0.92); }
+.chip.active {
+  background: rgba(var(--accent-rgb), 0.34);
+  border-color: rgba(var(--accent-rgb), 0.72);
+  color: #fff;
+}
+
+.lib-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+@media (min-width: 560px) {
+  .lib-list { grid-template-columns: 1fr 1fr; }
+}
+
+.lib-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.lib-name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.lib-muscles {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.custom-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.custom-box h3 {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+  <div class="horizon"></div>
+</div>
+
+<main class="app">
+  <header class="glass topbar">
+    <div class="brand-row">
+      <a class="home-link" href="./index.html" aria-label="Home" title="All Planners">⌂</a>
+      <div>
+        <div class="brand-title">Workout Planner</div>
+        <div class="brand-sub">Liquid Glass · Muscle Map</div>
+      </div>
+    </div>
+    <div class="swatches" id="swatches" role="group" aria-label="Accent color"></div>
+  </header>
+
+  <nav class="glass datebar" aria-label="Date navigation">
+    <button type="button" class="g-btn icon-only" id="prevDay" aria-label="Previous day">‹</button>
+    <div class="date-center">
+      <span class="date-label" id="dateLabel">Today</span>
+      <button type="button" class="today-pill" id="todayBtn">Today</button>
+    </div>
+    <button type="button" class="g-btn icon-only" id="nextDay" aria-label="Next day">›</button>
+  </nav>
+
+  <div class="day-stage" id="dayStage">
+    <div class="w-layout">
+      <div class="left-col">
+        <section class="glass w-score-card">
+          <div class="w-ring-wrap">
+            <svg class="w-ring-svg" viewBox="0 0 108 108" aria-hidden="true">
+              <circle class="w-ring-track" cx="54" cy="54" r="44"></circle>
+              <circle class="w-ring-glow" id="wRingGlow" cx="54" cy="54" r="44"></circle>
+              <circle class="w-ring-fill" id="wRingFill" cx="54" cy="54" r="44"></circle>
+            </svg>
+            <div class="w-ring-center">
+              <div class="w-ring-num" id="wScoreNum">0</div>
+              <div class="w-ring-lbl">SCORE</div>
+            </div>
+          </div>
+          <div class="w-stats">
+            <div class="stat-box"><div class="s-lbl">Sets Done</div><div class="s-val" id="setsDoneVal">0 / 0</div></div>
+            <div class="stat-box"><div class="s-lbl">Muscles Lit</div><div class="s-val" id="musclesLitVal">0</div></div>
+          </div>
+        </section>
+
+        <section class="glass card">
+          <div class="card-head">
+            <div class="card-title"><span>⚡</span>Muscle Map</div>
+            <span class="pill" id="muscleFocusPill">Tap a set or muscle</span>
+          </div>
+          <div class="body-stage">
+            <div class="body-side">
+              <div class="body-side-lbl">Front</div>
+              <div id="bodyFront"></div>
+            </div>
+            <div class="body-side">
+              <div class="body-side-lbl">Back</div>
+              <div id="bodyBack"></div>
+            </div>
+          </div>
+          <div class="muscle-info">
+            <div class="heat-key">
+              <span>Intensity:</span>
+              <i style="background:rgba(255,255,255,0.14)"></i><span>0</span>
+              <i style="background:rgba(var(--accent-rgb),0.5)"></i><span>1–2</span>
+              <i style="background:rgba(var(--accent-rgb),0.8)"></i><span>3–4</span>
+              <i style="background:var(--accent-2)"></i><span>5+</span>
+            </div>
+            <button type="button" class="chip" id="clearMuscleFilter" style="display:none">Show All</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <section class="glass card">
+          <div class="card-head">
+            <div class="card-title"><span>📋</span>Quick Templates</div>
+            <button type="button" class="chip" id="clearDayBtn">Clear Day</button>
+          </div>
+          <div class="tpl-row" id="tplRow"></div>
+        </section>
+
+        <section class="glass card">
+          <div class="card-head">
+            <div class="card-title"><span>🏋️</span>Today's Sets</div>
+            <span class="pill" id="exCountPill">0 exercises</span>
+          </div>
+          <div class="ex-list" id="exList"></div>
+        </section>
+
+        <section class="glass card">
+          <div class="card-head">
+            <div class="card-title"><span>📚</span>Exercise Library</div>
+            <span class="pill" id="libCountPill">20 moves</span>
+          </div>
+          <input class="g-input" id="libSearch" placeholder="Search exercises…" aria-label="Search exercises">
+          <div class="filter-chips" id="muscleFilters"></div>
+          <div class="lib-list" id="libList"></div>
+
+          <div class="custom-box">
+            <h3>Create Custom Exercise</h3>
+            <div class="add-row" style="margin-top:0">
+              <input class="g-input" id="customName" placeholder="Exercise name (e.g. DB Incline Press)" maxlength="60" aria-label="Custom exercise name">
+              <button type="button" class="g-btn accent" id="customAddBtn">+ Save</button>
+            </div>
+            <div class="filter-chips" id="customMuscleChips"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <footer class="glass footer">
+    <span id="storageStatus">Saved on this device · works offline</span>
+    <div class="footer-actions">
+      <button type="button" class="g-btn" id="exportBtn">Export Backup</button>
+      <button type="button" class="g-btn" id="importBtn">Import Backup</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ACCENT_KEY = "lukePlannerAccent";
+  var ACCENTS = [
+    { id: "orange",  name: "Orange",           hex: "#ff7a2f", rgb: "255, 122, 47",  hex2: "#ffb36b", rgb2: "255, 179, 107" },
+    { id: "blue",    name: "Arc Reactor Blue", hex: "#38bdf8", rgb: "56, 189, 248",  hex2: "#7dd3fc", rgb2: "125, 211, 252" },
+    { id: "crimson", name: "Crimson Red",      hex: "#fb3758", rgb: "251, 55, 88",   hex2: "#fda4af", rgb2: "253, 164, 175" },
+    { id: "emerald", name: "Emerald Green",    hex: "#22c55e", rgb: "34, 197, 94",   hex2: "#86efac", rgb2: "134, 239, 172" },
+    { id: "purple",  name: "Royal Purple",     hex: "#a855f7", rgb: "168, 85, 247",  hex2: "#d8b4fe", rgb2: "216, 180, 254" },
+    { id: "gold",    name: "Gold",             hex: "#f5b82e", rgb: "245, 184, 46",  hex2: "#fde047", rgb2: "253, 224, 71" }
+  ];
+
+  var memStore = {};
+  var storagePersistent = false;
+  (function probeStorage() {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        var t = "__luke_probe__";
+        window.localStorage.setItem(t, "1");
+        window.localStorage.removeItem(t);
+        storagePersistent = true;
+      }
+    } catch (e) {
+      storagePersistent = false;
+    }
+  })();
+
+  function safeGet(k) {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        var v = window.localStorage.getItem(k);
+        if (v !== null) return v;
+      }
+    } catch (e) {}
+    return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+  }
+
+  function safeSet(k, v) {
+    memStore[k] = String(v);
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(k, String(v));
+        storagePersistent = true;
+        return true;
+      }
+    } catch (e) {
+      storagePersistent = false;
+    }
+    return false;
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function fromKey(k) { var p = k.split("-"); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function todayKey() { return keyOf(new Date()); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function applyAccent(id) {
+    var a = ACCENTS[0];
+    for (var i = 0; i < ACCENTS.length; i++) {
+      if (ACCENTS[i].id === id) { a = ACCENTS[i]; break; }
+    }
+    var r = document.documentElement.style;
+    r.setProperty("--accent", a.hex);
+    r.setProperty("--accent-2", a.hex2);
+    r.setProperty("--accent-rgb", a.rgb);
+    r.setProperty("--accent-2-rgb", a.rgb2);
+    safeSet(ACCENT_KEY, a.id);
+    var btns = document.querySelectorAll(".swatch");
+    for (var j = 0; j < btns.length; j++) {
+      var active = btns[j].getAttribute("data-accent") === a.id;
+      if (active) btns[j].classList.add("active"); else btns[j].classList.remove("active");
+      btns[j].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  function buildSwatches() {
+    var wrap = $("swatches");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    for (var i = 0; i < ACCENTS.length; i++) {
+      var a = ACCENTS[i];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch";
+      b.setAttribute("data-accent", a.id);
+      b.setAttribute("aria-label", a.name + " theme");
+      b.setAttribute("title", a.name);
+      b.style.background = a.hex;
+      b.style.setProperty("--sw-color", a.hex);
+      wrap.appendChild(b);
+    }
+  }
+
+  var reducedMotion = false;
+  try {
+    reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } catch (e) {}
+
+  function animateNumber(el, from, to, duration) {
+    if (!el) return;
+    if (reducedMotion || from === to) {
+      el.textContent = String(Math.round(to));
+      return;
+    }
+    var start = null;
+    var diff = to - from;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = clamp((ts - start) / duration, 0, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(from + diff * eased));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+
+  var KEY = "lukeWorkoutPlannerV2";
+  var RING_C = 2 * Math.PI * 44;
+
+  var MUSCLES = [
+    ["chest","Chest"],["shoulders","Shoulders"],["biceps","Biceps"],["triceps","Triceps"],["forearms","Forearms"],
+    ["abs","Abs"],["obliques","Obliques"],["quads","Quads"],["hamstrings","Hamstrings"],["glutes","Glutes"],
+    ["calves","Calves"],["traps","Traps"],["lats","Lats"],["lowerback","Lower back"]
+  ];
+  var MUSCLE_NAME = {};
+  MUSCLES.forEach(function (m) { MUSCLE_NAME[m[0]] = m[1]; });
+
+  var LIBRARY = [
+    ["Bench Press", ["chest","shoulders","triceps"]],
+    ["Push-Ups", ["chest","shoulders","triceps","abs"]],
+    ["Squats", ["quads","glutes","hamstrings"]],
+    ["Lunges", ["quads","glutes","hamstrings"]],
+    ["RDLs", ["hamstrings","glutes","lowerback"]],
+    ["Deadlift", ["hamstrings","glutes","lowerback","traps","forearms"]],
+    ["Pull-Ups", ["lats","biceps","forearms"]],
+    ["Rows", ["lats","traps","biceps"]],
+    ["Overhead Press", ["shoulders","triceps","traps"]],
+    ["Curls", ["biceps","forearms"]],
+    ["Dips", ["triceps","chest","shoulders"]],
+    ["Plank", ["abs","obliques"]],
+    ["Calf Raises", ["calves"]],
+    ["Sprints", ["quads","hamstrings","glutes","calves"]],
+    ["Box Jumps", ["quads","glutes","calves"]],
+    ["Broad Jumps", ["quads","glutes","hamstrings","calves"]],
+    ["Agility Ladder", ["calves","quads"]],
+    ["Sled Push", ["quads","glutes","calves","shoulders"]],
+    ["Banded Lateral Walks", ["glutes","quads"]],
+    ["Med Ball Throws", ["abs","obliques","shoulders","chest"]]
+  ];
+
+  function libId(name) { return "lib-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+
+  function bodySVG(view) {
+    var skin = "body-skin";
+    var base =
+      '<g class="silhouette">' +
+      '<path class="' + skin + '" d="M120 12 C136 12 145 24 145 40 C145 54 139 64 132 68 L132 78 L108 78 L108 68 C101 64 95 54 95 40 C95 24 104 12 120 12 Z"/>' +
+      '<path class="' + skin + '" d="M104 70 L136 70 L138 86 L102 86 Z"/>' +
+      '<path class="' + skin + '" d="M84 82 C98 74 142 74 156 82 C172 86 184 96 186 112 C188 126 182 138 176 146 C170 158 166 172 164 188 C162 204 166 218 170 236 C172 246 166 252 156 252 L84 252 C74 252 68 246 70 236 C74 218 78 204 76 188 C74 172 70 158 64 146 C58 138 52 126 54 112 C56 96 68 86 84 82 Z"/>' +
+      '<path class="' + skin + '" d="M62 92 C48 98 42 114 42 132 C42 150 44 164 42 180 C39 198 34 216 34 232 C34 244 38 250 44 250 C50 250 54 244 54 234 C55 216 60 198 62 182 C65 164 68 146 70 128 C71 112 70 98 62 92 Z"/>' +
+      '<path class="' + skin + '" d="M178 92 C192 98 198 114 198 132 C198 150 196 164 198 180 C201 198 206 216 206 232 C206 244 202 250 196 250 C190 250 186 244 186 234 C185 216 180 198 178 182 C175 164 172 146 170 128 C169 112 170 98 178 92 Z"/>' +
+      '<path class="' + skin + '" d="M36 250 C32 258 32 270 36 276 C40 281 50 281 53 275 C56 268 55 256 52 250 Z"/>' +
+      '<path class="' + skin + '" d="M204 250 C208 258 208 270 204 276 C200 281 190 281 187 275 C184 268 185 256 188 250 Z"/>' +
+      '<path class="' + skin + '" d="M72 248 L118 248 C118 270 116 292 114 312 C112 334 110 350 109 366 C108 388 110 408 108 428 C107 442 104 452 98 454 L90 454 C84 452 82 442 82 430 C82 408 80 388 79 368 C78 350 76 332 74 312 C72 292 70 270 72 248 Z"/>' +
+      '<path class="' + skin + '" d="M168 248 L122 248 C122 270 124 292 126 312 C128 334 130 350 131 366 C132 388 130 408 132 428 C133 442 136 452 142 454 L150 454 C156 452 158 442 158 430 C158 408 160 388 161 368 C162 350 164 332 166 312 C168 292 170 270 168 248 Z"/>' +
+      '<path class="' + skin + '" d="M84 452 L104 452 C106 460 110 464 112 468 C104 472 84 472 78 468 C78 462 80 456 84 452 Z"/>' +
+      '<path class="' + skin + '" d="M156 452 L136 452 C134 460 130 464 128 468 C136 472 156 472 162 468 C162 462 160 456 156 452 Z"/>' +
+      '</g>';
+    function muscle(id, d) { return '<path class="muscle" data-muscle="' + id + '" d="' + d + '"/>'; }
+    function pair(id, dLeft) { return muscle(id, dLeft) + '<path class="muscle" data-muscle="' + id + '" d="' + dLeft + '" transform="translate(240 0) scale(-1 1)"/>'; }
+    var m = "", lines = "";
+    if (view === "front") {
+      m += pair("shoulders", "M78 86 C64 86 54 96 52 110 C50 122 54 132 62 132 C70 130 76 120 80 108 C82 98 82 90 78 86 Z");
+      m += pair("chest", "M118 98 C106 92 90 92 80 100 C74 108 74 122 82 130 C92 138 108 138 118 130 C119 120 119 106 118 98 Z");
+      m += pair("biceps", "M58 136 C50 140 46 154 47 168 C48 180 54 186 60 184 C67 180 70 166 69 152 C68 142 64 134 58 136 Z");
+      m += pair("forearms", "M56 190 C48 194 42 208 41 224 C40 236 43 246 48 247 C54 247 58 238 60 224 C62 210 62 196 56 190 Z");
+      [[150, 16], [170, 16], [190, 15]].forEach(function (r) {
+        m += '<rect class="muscle" data-muscle="abs" x="103" y="' + r[0] + '" width="15" height="' + r[1] + '" rx="4"/>';
+        m += '<rect class="muscle" data-muscle="abs" x="122" y="' + r[0] + '" width="15" height="' + r[1] + '" rx="4"/>';
+      });
+      m += pair("obliques", "M99 150 C90 154 84 168 85 186 C86 200 90 212 97 216 C100 204 101 166 99 150 Z");
+      m += pair("quads", "M78 256 C70 274 70 304 76 328 C80 342 88 350 96 348 C106 346 112 334 114 316 C116 292 116 270 114 256 C104 250 88 250 78 256 Z");
+      m += pair("calves", "M84 366 C78 382 78 404 83 424 C86 436 91 442 96 440 C103 438 107 426 108 408 C109 390 108 374 105 364 C98 360 90 360 84 366 Z");
+      lines = '<path class="detail" d="M120 96 L120 132 M84 140 C96 146 108 146 118 140 M156 140 C144 146 132 146 122 140 M96 252 C94 280 96 310 98 336 M144 252 C146 280 144 310 142 336"/>';
+    } else {
+      m += muscle("traps", "M120 74 C112 80 104 84 94 88 C86 91 80 94 76 98 C88 104 102 112 112 124 L120 136 L128 124 C138 112 152 104 164 98 C160 94 154 91 146 88 C136 84 128 80 120 74 Z");
+      m += pair("shoulders", "M78 90 C64 90 54 100 52 114 C50 126 54 136 62 136 C70 134 76 124 80 112 C82 102 82 94 78 90 Z");
+      m += pair("lats", "M117 118 C104 116 90 122 82 134 C76 150 78 170 86 184 C94 196 108 200 117 192 C118 168 118 140 117 118 Z");
+      m += pair("triceps", "M58 138 C50 142 46 156 47 170 C48 182 54 188 60 186 C67 182 70 168 69 154 C68 144 64 136 58 138 Z");
+      m += pair("forearms", "M56 192 C48 196 42 210 41 226 C40 238 43 248 48 249 C54 249 58 240 60 226 C62 212 62 198 56 192 Z");
+      m += muscle("lowerback", "M106 196 C112 192 128 192 134 196 C137 208 136 222 132 232 C126 236 114 236 108 232 C104 222 103 208 106 196 Z");
+      m += pair("glutes", "M117 240 C104 236 88 240 80 250 C74 262 78 276 90 282 C102 286 114 282 117 272 Z");
+      m += pair("hamstrings", "M80 288 C74 304 74 326 79 344 C82 354 88 360 96 358 C105 356 111 348 113 336 C115 316 115 300 113 288 C103 284 90 284 80 288 Z");
+      m += pair("calves", "M84 368 C77 382 77 402 82 420 C85 434 91 442 97 440 C104 438 108 426 109 408 C110 390 109 376 106 366 C99 362 90 362 84 368 Z");
+      lines = '<path class="detail" d="M120 136 L120 194 M117 240 L117 274 M96 292 C94 314 96 334 98 350 M144 292 C146 314 144 334 142 350"/>';
+    }
+    return '<svg class="body-svg" viewBox="0 0 240 480" role="img" aria-label="' + (view === "front" ? "Front" : "Back") + ' body muscle map">' + base + m + '<g class="details">' + lines + '</g></svg>';
+  }
+
+  function defaults() {
+    var lib = LIBRARY.map(function (e) { return { id: libId(e[0]), name: e[0], muscles: e[1].slice(), custom: false }; });
+    function tpl(id, name, names) {
+      return { id: id, name: name, items: names.map(function (n) { return { libId: libId(n), sets: 3 }; }) };
+    }
+    return {
+      app: "workout-planner",
+      version: 3,
+      library: lib,
+      templates: [
+        tpl("tpl-upper", "Upper", ["Bench Press", "Overhead Press", "Rows", "Pull-Ups", "Curls", "Dips"]),
+        tpl("tpl-lower", "Lower", ["Squats", "Lunges", "RDLs", "Deadlift", "Calf Raises"]),
+        tpl("tpl-speed", "Speed & Agility", ["Sprints", "Box Jumps", "Broad Jumps", "Agility Ladder", "Sled Push", "Banded Lateral Walks", "Med Ball Throws"])
+      ],
+      days: {}
+    };
+  }
+
+  function normalize(s) {
+    var d = defaults();
+    if (!s || typeof s !== "object") return d;
+    var lib = Array.isArray(s.library) && s.library.length
+      ? s.library.filter(function (x) { return x && x.id && x.name; }).map(function (x) {
+          return { id: String(x.id), name: String(x.name), muscles: (x.muscles || []).filter(function (m) { return MUSCLE_NAME[m]; }), custom: !!x.custom };
+        })
+      : d.library;
+    d.library.forEach(function (p) { if (!lib.some(function (x) { return x.id === p.id; })) lib.push(p); });
+    return {
+      app: "workout-planner",
+      version: 3,
+      library: lib,
+      templates: Array.isArray(s.templates) && s.templates.length ? s.templates.filter(function (t) { return t && t.id && Array.isArray(t.items); }) : d.templates,
+      days: (s.days && typeof s.days === "object") ? s.days : {}
+    };
+  }
+
+  var state = defaults();
+  var selected = todayKey();
+  var selectedMuscle = null;
+  var customMuscles = [];
+  var pulseMuscles = [];
+  var lastScore = 0;
+
+  function load() {
+    try {
+      var raw = safeGet(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) {}
+    return defaults();
+  }
+
+  function save() {
+    safeSet(KEY, JSON.stringify(state));
+    updateStorageStatus();
+  }
+
+  function updateStorageStatus() {
+    var el = $("storageStatus");
+    if (!el) return;
+    el.textContent = storagePersistent
+      ? "Saved on this device · works offline"
+      : "Session mode (browser blocked storage) · use Export Backup to save";
+  }
+
+  function dayExercises(k) {
+    var d = state.days[k];
+    return (d && Array.isArray(d.exercises)) ? d.exercises : [];
+  }
+
+  function ensureDay(k) {
+    if (!state.days[k] || !Array.isArray(state.days[k].exercises)) state.days[k] = { exercises: [] };
+    return state.days[k];
+  }
+
+  function libById(id) {
+    for (var i = 0; i < state.library.length; i++) {
+      if (state.library[i].id === id) return state.library[i];
+    }
+    return null;
+  }
+
+  function muscleSets(k) {
+    var counts = {};
+    dayExercises(k).forEach(function (ex) {
+      var done = (ex.sets || []).filter(function (s) { return s && s.done; }).length;
+      if (!done) return;
+      var lib = libById(ex.libId);
+      var ms = (lib && lib.muscles) || ex.muscles || [];
+      ms.forEach(function (m) { counts[m] = (counts[m] || 0) + done; });
+    });
+    return counts;
+  }
+
+  function scoreStats(k) {
+    var exs = dayExercises(k);
+    var total = 0, done = 0;
+    exs.forEach(function (ex) {
+      (ex.sets || []).forEach(function (s) { total++; if (s && s.done) done++; });
+    });
+    var score = total ? Math.round((done / total) * 100) : 0;
+    var lit = Object.keys(muscleSets(k)).length;
+    return { score: score, done: done, total: total, lit: lit };
+  }
+
+  function switchDay(newKey) {
+    var stage = $("dayStage");
+    if (stage && !reducedMotion) {
+      stage.classList.add("switching");
+      setTimeout(function () {
+        selected = newKey;
+        renderAll();
+        stage.classList.remove("switching");
+      }, 110);
+    } else {
+      selected = newKey;
+      renderAll();
+    }
+  }
+
+  function addExerciseToDay(lid, numSets) {
+    var lib = libById(lid);
+    if (!lib) return;
+    var d = ensureDay(selected);
+    var sets = [];
+    for (var i = 0; i < (numSets || 3); i++) sets.push({ done: false });
+    d.exercises.push({ id: "ex-" + uid(), libId: lib.id, name: lib.name, muscles: lib.muscles.slice(), sets: sets });
+  }
+
+  function renderHeader() {
+    var d = fromKey(selected);
+    var isToday = selected === todayKey();
+    try {
+      $("dateLabel").textContent = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    } catch (e) {
+      $("dateLabel").textContent = selected;
+    }
+    var tb = $("todayBtn");
+    if (isToday) tb.classList.add("is-today"); else tb.classList.remove("is-today");
+  }
+
+  function renderScore() {
+    var st = scoreStats(selected);
+    var off = (RING_C * (1 - st.score / 100)).toFixed(2);
+    var fill = $("wRingFill");
+    var glow = $("wRingGlow");
+    fill.setAttribute("stroke-dasharray", RING_C.toFixed(2));
+    glow.setAttribute("stroke-dasharray", RING_C.toFixed(2));
+    fill.setAttribute("stroke-dashoffset", off);
+    glow.setAttribute("stroke-dashoffset", off);
+
+    animateNumber($("wScoreNum"), lastScore, st.score, 400);
+    lastScore = st.score;
+    $("setsDoneVal").textContent = st.done + " / " + st.total;
+    $("musclesLitVal").textContent = String(st.lit);
+  }
+
+  function renderBody() {
+    var counts = muscleSets(selected);
+    var els = document.querySelectorAll(".muscle[data-muscle]");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var m = el.getAttribute("data-muscle");
+      var c = counts[m] || 0;
+      el.classList.remove("lvl-1", "lvl-2", "lvl-3", "selected", "pulse");
+      if (c >= 5) el.classList.add("lvl-3");
+      else if (c >= 3) el.classList.add("lvl-2");
+      else if (c >= 1) el.classList.add("lvl-1");
+      if (selectedMuscle === m) el.classList.add("selected");
+      if (pulseMuscles.indexOf(m) !== -1) {
+        void el.offsetWidth;
+        el.classList.add("pulse");
+      }
+    }
+    pulseMuscles = [];
+
+    var pill = $("muscleFocusPill");
+    var clr = $("clearMuscleFilter");
+    if (selectedMuscle) {
+      var cnt = counts[selectedMuscle] || 0;
+      pill.textContent = (MUSCLE_NAME[selectedMuscle] || selectedMuscle) + " · " + cnt + " sets";
+      pill.classList.add("glow");
+      clr.style.display = "inline-flex";
+    } else {
+      var lit = Object.keys(counts).length;
+      pill.textContent = lit ? lit + " muscle" + (lit === 1 ? "" : "s") + " lit" : "Tap a set or muscle";
+      if (lit) pill.classList.add("glow"); else pill.classList.remove("glow");
+      clr.style.display = "none";
+    }
+  }
+
+  function renderTemplates() {
+    var row = $("tplRow");
+    row.innerHTML = "";
+    state.templates.forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "g-btn";
+      b.setAttribute("data-tpl", t.id);
+      b.textContent = "+ " + t.name;
+      row.appendChild(b);
+    });
+  }
+
+  function renderExercises() {
+    var list = $("exList");
+    var exs = dayExercises(selected);
+    $("exCountPill").textContent = exs.length + " exercise" + (exs.length === 1 ? "" : "s");
+    list.innerHTML = "";
+    if (!exs.length) {
+      list.innerHTML = '<div class="hint">No exercises logged yet. Tap a template above or add from the library below.</div>';
+      return;
+    }
+    exs.forEach(function (ex) {
+      var lib = libById(ex.libId);
+      var name = (lib && lib.name) || ex.name || "Exercise";
+      var ms = (lib && lib.muscles) || ex.muscles || [];
+      var sets = ex.sets || [];
+      var allDone = sets.length > 0 && sets.every(function (s) { return s && s.done; });
+
+      var card = document.createElement("div");
+      card.className = "ex-card" + (allDone ? " all-done" : "");
+
+      var tagsHtml = ms.map(function (m) { return '<span class="m-tag">' + (MUSCLE_NAME[m] || m) + '</span>'; }).join("");
+      var setsHtml = "";
+      sets.forEach(function (s, idx) {
+        setsHtml += '<button type="button" class="set-pill' + (s.done ? " done" : "") + '" data-ex="' + ex.id + '" data-set="' + idx + '" aria-pressed="' + (s.done ? "true" : "false") + '">' +
+          (s.done ? "✓ " : "") + 'Set ' + (idx + 1) + '</button>';
+      });
+      setsHtml += '<button type="button" class="set-ctrl" data-add-set="' + ex.id + '" aria-label="Add set">+</button>';
+      if (sets.length > 1) {
+        setsHtml += '<button type="button" class="set-ctrl" data-rem-set="' + ex.id + '" aria-label="Remove set">−</button>';
+      }
+
+      card.innerHTML =
+        '<div class="ex-head">' +
+          '<div><div class="ex-name">' + name + '</div><div class="ex-tags">' + tagsHtml + '</div></div>' +
+          '<button type="button" class="del-btn" data-del-ex="' + ex.id + '" aria-label="Remove exercise">×</button>' +
+        '</div>' +
+        '<div class="sets-row">' + setsHtml + '</div>';
+      list.appendChild(card);
+    });
+  }
+
+  function renderLibrary() {
+    var q = ($("libSearch").value || "").trim().toLowerCase();
+    var filters = $("muscleFilters");
+    filters.innerHTML = "";
+    var allChip = document.createElement("button");
+    allChip.type = "button";
+    allChip.className = "chip" + (!selectedMuscle ? " active" : "");
+    allChip.setAttribute("data-filter-m", "");
+    allChip.textContent = "All";
+    filters.appendChild(allChip);
+    MUSCLES.forEach(function (m) {
+      var c = document.createElement("button");
+      c.type = "button";
+      c.className = "chip" + (selectedMuscle === m[0] ? " active" : "");
+      c.setAttribute("data-filter-m", m[0]);
+      c.textContent = m[1];
+      filters.appendChild(c);
+    });
+
+    var filtered = state.library.filter(function (item) {
+      if (selectedMuscle && item.muscles.indexOf(selectedMuscle) === -1) return false;
+      if (q && item.name.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    $("libCountPill").textContent = filtered.length + " moves";
+
+    var list = $("libList");
+    list.innerHTML = "";
+    filtered.forEach(function (item) {
+      var row = document.createElement("div");
+      row.className = "lib-item";
+      var mText = item.muscles.map(function (m) { return MUSCLE_NAME[m] || m; }).join(" · ");
+      row.innerHTML =
+        '<div><div class="lib-name">' + item.name + '</div><div class="lib-muscles">' + mText + '</div></div>' +
+        '<button type="button" class="mini-btn" data-add-lib="' + item.id + '" aria-label="Add ' + item.name + '">+</button>';
+      list.appendChild(row);
+    });
+  }
+
+  function renderCustomChips() {
+    var wrap = $("customMuscleChips");
+    wrap.innerHTML = "";
+    MUSCLES.forEach(function (m) {
+      var c = document.createElement("button");
+      c.type = "button";
+      c.className = "chip" + (customMuscles.indexOf(m[0]) !== -1 ? " active" : "");
+      c.setAttribute("data-custom-m", m[0]);
+      c.textContent = m[1];
+      wrap.appendChild(c);
+    });
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderScore();
+    renderBody();
+    renderTemplates();
+    renderExercises();
+    renderLibrary();
+    renderCustomChips();
+    updateStorageStatus();
+  }
+
+  // 1. Build static SVG & bind ALL event listeners FIRST before any storage reads
+  $("bodyFront").innerHTML = bodySVG("front");
+  $("bodyBack").innerHTML = bodySVG("back");
+  buildSwatches();
+
+  function bindEvents() {
+    $("swatches").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-accent]") : null;
+      if (b) { applyAccent(b.getAttribute("data-accent")); toast("Color updated"); }
+    });
+
+    $("prevDay").addEventListener("click", function () { switchDay(keyOf(addDays(fromKey(selected), -1))); });
+    $("nextDay").addEventListener("click", function () { switchDay(keyOf(addDays(fromKey(selected), 1))); });
+    $("todayBtn").addEventListener("click", function () { switchDay(todayKey()); });
+
+    function onBodyClick(e) {
+      var mEl = e.target.closest ? e.target.closest("[data-muscle]") : null;
+      if (!mEl) return;
+      var m = mEl.getAttribute("data-muscle");
+      selectedMuscle = (selectedMuscle === m) ? null : m;
+      renderBody();
+      renderLibrary();
+    }
+    $("bodyFront").addEventListener("click", onBodyClick);
+    $("bodyBack").addEventListener("click", onBodyClick);
+    $("clearMuscleFilter").addEventListener("click", function () {
+      selectedMuscle = null;
+      renderBody();
+      renderLibrary();
+    });
+
+    $("tplRow").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-tpl]") : null;
+      if (!b) return;
+      var tid = b.getAttribute("data-tpl");
+      var tpl = null;
+      for (var i = 0; i < state.templates.length; i++) {
+        if (state.templates[i].id === tid) { tpl = state.templates[i]; break; }
+      }
+      if (!tpl) return;
+      tpl.items.forEach(function (it) { addExerciseToDay(it.libId, it.sets); });
+      save(); renderExercises(); renderScore(); renderBody();
+      toast(tpl.name + " template loaded");
+    });
+
+    $("clearDayBtn").addEventListener("click", function () {
+      state.days[selected] = { exercises: [] };
+      save(); renderExercises(); renderScore(); renderBody();
+      toast("Day cleared");
+    });
+
+    $("exList").addEventListener("click", function (e) {
+      var setBtn = e.target.closest ? e.target.closest("[data-set]") : null;
+      if (setBtn) {
+        var exId = setBtn.getAttribute("data-ex");
+        var sIdx = Number(setBtn.getAttribute("data-set"));
+        var exs = dayExercises(selected);
+        for (var i = 0; i < exs.length; i++) {
+          if (exs[i].id === exId && exs[i].sets[sIdx]) {
+            exs[i].sets[sIdx].done = !exs[i].sets[sIdx].done;
+            var lib = libById(exs[i].libId);
+            if (exs[i].sets[sIdx].done) pulseMuscles = ((lib && lib.muscles) || exs[i].muscles || []).slice();
+            break;
+          }
+        }
+        save(); renderExercises(); renderScore(); renderBody();
+        return;
+      }
+      var addSet = e.target.closest ? e.target.closest("[data-add-set]") : null;
+      if (addSet) {
+        var id1 = addSet.getAttribute("data-add-set");
+        dayExercises(selected).forEach(function (ex) { if (ex.id === id1 && ex.sets.length < 10) ex.sets.push({ done: false }); });
+        save(); renderExercises(); renderScore();
+        return;
+      }
+      var remSet = e.target.closest ? e.target.closest("[data-rem-set]") : null;
+      if (remSet) {
+        var id2 = remSet.getAttribute("data-rem-set");
+        dayExercises(selected).forEach(function (ex) { if (ex.id === id2 && ex.sets.length > 1) ex.sets.pop(); });
+        save(); renderExercises(); renderScore(); renderBody();
+        return;
+      }
+      var delEx = e.target.closest ? e.target.closest("[data-del-ex]") : null;
+      if (delEx) {
+        var id3 = delEx.getAttribute("data-del-ex");
+        var d = ensureDay(selected);
+        d.exercises = d.exercises.filter(function (ex) { return ex.id !== id3; });
+        save(); renderExercises(); renderScore(); renderBody();
+        toast("Exercise removed");
+      }
+    });
+
+    $("libSearch").addEventListener("input", renderLibrary);
+    $("muscleFilters").addEventListener("click", function (e) {
+      var c = e.target.closest ? e.target.closest("[data-filter-m]") : null;
+      if (!c) return;
+      var m = c.getAttribute("data-filter-m");
+      selectedMuscle = m || null;
+      renderBody();
+      renderLibrary();
+    });
+    $("libList").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-add-lib]") : null;
+      if (!b) return;
+      var lid = b.getAttribute("data-add-lib");
+      addExerciseToDay(lid, 3);
+      save(); renderExercises(); renderScore();
+      toast("Added to today's workout");
+    });
+
+    $("customMuscleChips").addEventListener("click", function (e) {
+      var c = e.target.closest ? e.target.closest("[data-custom-m]") : null;
+      if (!c) return;
+      var m = c.getAttribute("data-custom-m");
+      var idx = customMuscles.indexOf(m);
+      if (idx === -1) customMuscles.push(m); else customMuscles.splice(idx, 1);
+      renderCustomChips();
+    });
+
+    function saveCustomExercise() {
+      var inp = $("customName");
+      var name = inp.value.trim();
+      if (!name) { inp.focus(); toast("Type an exercise name first"); return; }
+      if (!customMuscles.length) { toast("Pick at least one muscle"); return; }
+      var item = { id: "custom-" + uid(), name: name, muscles: customMuscles.slice(), custom: true };
+      state.library.push(item);
+      addExerciseToDay(item.id, 3);
+      inp.value = "";
+      customMuscles = [];
+      save(); renderAll();
+      toast(name + " created & added");
+    }
+    $("customAddBtn").addEventListener("click", saveCustomExercise);
+    $("customName").addEventListener("keydown", function (e) { if (e.key === "Enter") saveCustomExercise(); });
+
+    $("exportBtn").addEventListener("click", function () {
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "workout-planner-backup-" + todayKey() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+        toast("Backup downloaded");
+      } catch (err) {
+        toast("Export failed on this browser");
+      }
+    });
+    $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+    $("importFile").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(String(reader.result));
+          if (!data || typeof data !== "object" || !data.days) throw new Error("bad file");
+          state = normalize(data);
+          save(); renderAll();
+          toast("Backup restored");
+        } catch (err) {
+          toast("Invalid backup file");
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
+  }
+
+  bindEvents();
+
+  // 2. Safely load storage and render
+  state = load();
+  applyAccent(safeGet(ACCENT_KEY) || "orange");
+  renderAll();
+
+  window.__workoutPlanner = {
+    getState: function () { return state; },
+    score: function (k) { return scoreStats(k || selected).score; },
+    muscles: function (k) { return muscleSets(k || selected); }
+  };
+})();
+</script>
+</body>
+</html>
