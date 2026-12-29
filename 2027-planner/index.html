@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luke’s 2027 Planner</title>
+<meta name="claude:search" content="A daily planner for 2027 with a day score ring, tasks, water and sleep tracking, a life balance rating and goal progress. Glass panels over a mountain sunset.">
+<style>
+:root{color-scheme:dark;--t:#fff;--m:#d5d9ee;--g:rgba(20,24,52,.48);--l:rgba(255,255,255,.22);--a:#ffb45c;--b:#7fd4ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#161a3a;color:var(--t);font:16px/1.4 -apple-system,system-ui,sans-serif}
+.bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(#27306b,#8a5a8f 45%,#f09a66 68%,#161a3a)}
+.bg:after{content:"";position:absolute;inset:45% 0 0;background:#141838;clip-path:polygon(0 35%,18% 12%,32% 30%,55% 0,72% 26%,86% 14%,100% 32%,100% 100%,0 100%)}
+main{max-width:460px;margin:auto;padding:14px 14px 100px}
+h1{font-size:1.7rem;margin:6px 0}h2{font-size:1rem;margin:0 0 10px}
+section{background:var(--g);border:1px solid var(--l);border-radius:24px;padding:16px;margin:12px 0;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+button,input{font:inherit;color:var(--t);background:rgba(255,255,255,.12);border:1px solid var(--l);border-radius:14px;padding:9px 12px;min-height:42px}
+input{flex:1;min-width:0}
+.ring{width:150px;height:150px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(var(--a) calc(var(--p)*1%),var(--l) 0)}
+.ring b{width:126px;height:126px;border-radius:50%;background:#252958;display:grid;place-items:center;font-size:3rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two section{margin:0;text-align:center}
+.glass{height:80px;width:56px;margin:0 auto 10px;border:2px solid var(--l);border-top:0;border-radius:4px 4px 16px 16px;display:flex;align-items:end;overflow:hidden}
+.glass i{width:100%;background:var(--b);transition:height .4s}
+.row{display:flex;gap:8px;align-items:center;margin:7px 0}
+.task{flex:1;text-align:left}.done{opacity:.6;text-decoration:line-through}
+.year{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;text-align:center;font-size:.7rem;color:var(--m)}
+.year i{display:block;height:26px;border-radius:4px;background:var(--l);margin-bottom:3px}
+input[type=range]{padding:0;background:none;border:0;accent-color:var(--a)}
+label{width:70px}p{margin:8px 0;color:var(--m)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(16,19,46,.85)}
+nav button[aria-current=true]{background:#fff;color:#161a3a}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="bg"></div>
+<main>
+<p id="date"></p><h1 id="hi"></h1>
+
+<div id="today">
+<section><div class="ring" id="ring"><b id="score">0</b></div><p style="text-align:center">Day score: tasks, water and sleep</p></section>
+<div class="two">
+<section><h2>Water</h2><div class="glass"><i id="fill"></i></div><p id="water"></p><button id="minus" aria-label="Remove a cup">−</button> <button id="plus">+ cup</button></section>
+<section><h2>Sleep</h2><p style="font-size:2.4rem" id="hrs"></p><p>Aim for 9 hours</p><button id="sm" aria-label="Less sleep">−</button> <button id="sp" aria-label="More sleep">+</button></section>
+</div>
+<section><h2>Today’s plan</h2><div id="tasks"></div><form class="row" id="addT"><input id="newT" placeholder="Add a task" aria-label="New task"><button>Add</button></form></section>
+<section><h2>My 2027</h2><div class="year" id="year"></div><p id="count"></p></section>
+</div>
+
+<div id="life" hidden><section><h2>How’s life going?</h2><p>Rate each area from 1 to 10.</p><div id="areas"></div><p id="gap"></p><button id="addGap">Add that step to today</button></section></div>
+
+<div id="goals" hidden><section><h2>2027 goals</h2><p>Starter ideas. Delete or add your own.</p><div id="list"></div><form class="row" id="addG"><input id="newG" placeholder="Add a goal" aria-label="New goal"><button>Add</button></form></section></div>
+</main>
+<nav><button data-v="today">Today</button><button data-v="life">Life</button><button data-v="goals">Goals</button></nav>
+<script>
+const $=id=>document.getElementById(id),KEY='luke2027';
+const base=['Bible and prayer','Football training','Basketball','One business step (30 min)','Bryce Crawford episode notes'];
+const areas={Faith:'Read one chapter and pray',Body:'Do 10 minutes of mobility',School:'Review notes for 15 minutes',Business:'Write down one customer problem',Family:'Do something helpful at home',Money:'Log what you earned and spent'};
+let s={days:{},base,ratings:{},goals:[['Get my first paying client (with a parent)',0],['Get faster for football season',0],['Finish more podcast notes',0]]};
+try{Object.assign(s,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+let day,d;
+function load(){const k=new Date().toDateString();if(k!==day){day=k;d=s.days[k]=s.days[k]||{tasks:s.base.map(t=>[t,false]),water:0,sleep:0}}}
+function el(tag,text,fn,cls){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;if(cls)e.className=cls;return e}
+function row(box,...kids){const r=el('div','',0,'row');r.append(...kids);box.append(r)}
+function render(){
+load();const now=new Date();
+$('date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const done=d.tasks.filter(t=>t[1]).length;
+const score=Math.round((d.tasks.length?done/d.tasks.length*60:0)+Math.min(d.water/8,1)*20+Math.min(d.sleep/9,1)*20);
+$('score').textContent=score;$('ring').style.setProperty('--p',score);
+$('hi').textContent=score>=100?'Everything done, Luke.':'Let’s go, Luke.';
+$('fill').style.height=Math.min(d.water/8,1)*100+'%';$('water').textContent=d.water+' of 8 cups';$('hrs').textContent=d.sleep+'h';
+$('tasks').replaceChildren();d.tasks.forEach((t,i)=>row($('tasks'),el('button',(t[1]?'✓ ':'○ ')+t[0],()=>{t[1]=!t[1];update()},'task'+(t[1]?' done':'')),el('button','✕',()=>{d.tasks.splice(i,1);update()})));
+$('year').replaceChildren(...[...'JFMAMJJASOND'].map((m,i)=>{const c=el('div',m),b=el('i','');if(now.getFullYear()>2027||now.getFullYear()==2027&&i<=now.getMonth())b.style.background='var(--a)';c.prepend(b);return c}));
+const left=Math.ceil((new Date(2027,0,1)-now)/864e5);
+$('count').textContent=left>0?left+(left==1?' day':' days')+' until 2027. Start now anyway.':'Show up today.';
+$('list').replaceChildren();s.goals.forEach((g,i)=>{row($('list'),el('span',g[0],0,'task'),el('button','✕',()=>{s.goals.splice(i,1);update()}));row($('list'),el('button',g[1]+'% done, tap for +25',()=>{g[1]=g[1]>=100?0:g[1]+25;update()},'task'))});
+const rated=Object.keys(areas).filter(a=>s.ratings[a]);
+const low=rated.sort((a,b)=>s.ratings[a]-s.ratings[b])[0];
+$('gap').textContent=low?'Biggest gap: '+low+'. Small step: '+areas[low]+'.':'Move a slider to find your biggest gap.';
+$('addGap').hidden=!low;
+$('addGap').onclick=()=>{if(!d.tasks.some(t=>t[0]===areas[low]))d.tasks.push([areas[low],false]);update();show('today')};
+}
+function update(){save();render()}
+for(const a in areas){const l=el('label',a),r=document.createElement('input'),n=el('b',s.ratings[a]||'–');r.type='range';r.min=1;r.max=10;r.value=s.ratings[a]||5;r.setAttribute('aria-label',a);r.oninput=()=>{s.ratings[a]=+r.value;n.textContent=r.value;update()};row($('areas'),l,r,n)}
+const bump=(k,n,max)=>{load();d[k]=Math.max(0,Math.min(max,d[k]+n));update()};
+$('plus').onclick=()=>bump('water',1,16);$('minus').onclick=()=>bump('water',-1,16);
+$('sp').onclick=()=>bump('sleep',.5,14);$('sm').onclick=()=>bump('sleep',-.5,14);
+$('addT').onsubmit=e=>{e.preventDefault();const v=$('newT').value.trim();if(v){load();d.tasks.push([v,false]);$('newT').value='';update()}};
+$('addG').onsubmit=e=>{e.preventDefault();const v=$('newG').value.trim();if(v){s.goals.push([v,0]);$('newG').value='';update()}};
+function show(v){['today','life','goals'].forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+document.onvisibilitychange=()=>render();
+render();show('today');
+</script></body></html>
