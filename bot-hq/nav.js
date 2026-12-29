@@ -184,6 +184,13 @@ export const ROOMS = {
     pool: { x: -4.2, z: 5.2 },
     study: { x: -4.4, z: -3.2 },
   },
+  [-1]: {
+    door: { x: 34.2, z: 26.6 },
+    living: { x: 30.6, z: 31.6 },
+    office: { x: 39.4, z: 27.8 },
+    kitchen: { x: 40.2, z: 33.4 },
+    pool: { x: 32.8, z: 41.2 },
+  },
 };
 
 export function roomPoint(floorId, name) {

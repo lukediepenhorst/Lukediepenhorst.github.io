@@ -1342,6 +1342,14 @@ export function createCrew(scene, office, bots, options) {
       routeTo(bot, order.x, order.z);
       return "Coming over.";
     }
+    if (order.type === "home") {
+      bot.follow = false;
+      bot.patrol = null;
+      bot.visitFloor = 0;
+      bot.goal = roomPoint(0, "door");
+      if (activeFloor === 0) routeTo(bot, bot.goal.x, bot.goal.z);
+      return "Heading to the lobby, then home.";
+    }
     if (order.type === "desk" || order.type === "work") {
       bot.follow = false;
       bot.visitFloor = null;

@@ -39,6 +39,9 @@ export function parseCommand(raw) {
   if (/\bfollow\b/.test(text)) return { type: "follow" };
   if (/\bstop\b/.test(text)) return { type: "stop" };
   if (/\b(come|here)\b/.test(text)) return { type: "come" };
+  if (/\b(go home|home base|ceo home|the house|luke'?s home)\b/.test(text) || (/\bhome\b/.test(text) && !/\bhome floor\b/.test(text))) {
+    return { type: "home" };
+  }
   if (/\b(work|working|desk|return)\b/.test(text) && !/\bfloor\b/.test(text)) return { type: "desk" };
   let floor = null;
   for (let i = 0; i < FLOORS.length; i += 1) {
@@ -66,6 +69,7 @@ export function replyFor(bot, order) {
   if (order.type === "stop") return "Holding still.";
   if (order.type === "come") return "Coming to you.";
   if (order.type === "desk") return "Back to my desk.";
+  if (order.type === "home") return "Heading home with you. Luke's house is next to the tower.";
   if (order.room && order.room !== "door") return "Walking to the " + order.room + ".";
   if (order.floor === 0) return "Riding down to the lobby.";
   if (order.floor === 44) return "Heading up to the penthouse.";
@@ -112,6 +116,7 @@ export function mountChat(root) {
     ["Sales 41", "go to floor 41"],
     ["Lab 43", "go to the lab"],
     ["Penthouse", "go to the penthouse"],
+    ["Go home", "go home"],
     ["Stop", "stop"],
   ];
   buttons.forEach((pair) => {
@@ -156,7 +161,7 @@ export function mountChat(root) {
       nameEl.textContent = bot.name;
       roleEl.textContent = bot.role || "";
       log.textContent = "";
-      line("bot", "Hi, I'm " + bot.name + ". Ask me to wave, dance, follow, or go to a floor. I'm a simulation.");
+      line("bot", "Hi, I'm " + bot.name + ". Ask me to wave, dance, follow, go home, or go to a floor. I'm a simulation.");
       sheet.hidden = false;
     },
     close: function () { sheet.hidden = true; },
