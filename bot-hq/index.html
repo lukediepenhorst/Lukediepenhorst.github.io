@@ -49,11 +49,12 @@
       </div>
       <p class="sub"><span id="floor-count">Nine bots</span><span id="updated"></span></p>
     </div>
+    <button type="button" id="btn-home" class="hud-chip" aria-pressed="true">Home</button>
     <div class="floor-switch" id="floor-switch" role="group" aria-label="Elevator">
       <button type="button" data-floor="0">G</button>
       <button type="button" data-floor="44">PH</button>
       <button type="button" data-floor="43">43</button>
-      <button type="button" data-floor="42" aria-pressed="true">42</button>
+      <button type="button" data-floor="42">42</button>
       <button type="button" data-floor="41">41</button>
     </div>
     <button type="button" id="btn-time" class="hud-chip" aria-pressed="false">Auto</button>
@@ -82,13 +83,14 @@
         <li>WASD or arrows move in Walk and Play as CEO</li>
         <li>Drag to look, scroll to zoom</li>
         <li>0 or G lobby, 1 sales, 2 HQ, 3 lab, 4 or P penthouse</li>
+        <li>9 or B jumps back to Luke's home</li>
         <li>Tap a bot to open the command chat</li>
         <li>? or H shows this card again</li>
       </ul>
       <ul class="help-phone">
         <li>Joystick walks in Walk and Play as CEO</li>
         <li>Tap the floor to move, pinch to zoom</li>
-        <li>Floor buttons and the lobby directory ride the elevator</li>
+        <li>Home returns to Luke's house. Floor buttons ride the elevator</li>
         <li>Menu holds Tour, Bird's-eye, and sound</li>
       </ul>
       <button type="button" id="help-close">Got it</button>
@@ -102,7 +104,7 @@
   </div>
   <div id="loading" class="loading" role="status">
     <div class="spinner" aria-hidden="true"></div>
-    <p>Opening the office…</p>
+    <p>Opening Luke's home…</p>
   </div>
   <div id="fallback" class="fallback" hidden>
     <p id="fallback-text"></p>

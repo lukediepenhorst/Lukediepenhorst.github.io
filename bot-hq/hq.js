@@ -4,6 +4,8 @@ import { CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import { buildOffice } from "./office.js";
 import { buildExtraFloors } from "./floors.js";
 import { buildCity } from "./city.js";
+import { buildHome, HOME_ID } from "./homebase.js";
+import { countTriangles } from "./kit.js";
 import { createCrew } from "./actors.js";
 import { mountChat, orderFromParse } from "./chat.js";
 import { createStaff } from "./staff.js";
@@ -30,6 +32,11 @@ import { applyBrandToPage } from "./brand.js";
 const MAX_PIXEL_RATIO = 2;
 
 const HOME = {
+  wide: { fov: 42, pos: [52, 12, 14], target: [33, 1.3, 31] },
+  narrow: { fov: 52, pos: [48, 13, 12], target: [34, 1.4, 31] },
+};
+
+const TOWER_VIEW = {
   wide: { fov: 42, pos: [24, 34, 36], target: [0, 0.4, 1] },
   narrow: { fov: 50, pos: [14, 40, 38], target: [0, 0.5, 1] },
 };
@@ -106,16 +113,16 @@ function startScene(botInfos) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = false;
+  renderer.shadowMap.enabled = !coarse;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(0xa9cbe4, 1);
   viewport.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xa9cbe4);
-  scene.fog = new THREE.Fog(0xa9cbe4, 70, 170);
+  scene.fog = new THREE.Fog(0xa9cbe4, 70, 230);
 
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.08, 180);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.08, 420);
   const labelRenderer = new CSS2DRenderer();
   labelRenderer.domElement.className = "labels";
   viewport.appendChild(labelRenderer.domElement);
@@ -131,7 +138,7 @@ function startScene(botInfos) {
   controls.zoomSpeed = 0.85;
   controls.panSpeed = 0.7;
   controls.minDistance = 3.2;
-  controls.maxDistance = 80;
+  controls.maxDistance = 140;
   controls.minPolarAngle = 0.08;
   controls.maxPolarAngle = Math.PI / 2 - 0.08;
   controls.mouseButtons = {
@@ -148,7 +155,7 @@ function startScene(botInfos) {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff8f0, 1.35);
   sun.position.set(9, 16, 11);
-  sun.castShadow = false;
+  sun.castShadow = !coarse;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 2;
   sun.shadow.camera.far = 48;
@@ -187,6 +194,10 @@ function startScene(botInfos) {
     };
     const full = orderFromParse(order, here);
     if (crew.command) crew.command(bot.id, full);
+    if (full.type === "home") {
+      goHome();
+      return;
+    }
     if ((full.type === "floor" || full.type === "room" || full.type === "come" || full.type === "follow") && full.floor != null && full.floor !== floorId) {
       setFloor(full.floor);
     }
@@ -197,6 +208,9 @@ function startScene(botInfos) {
   });
   const extra = buildExtraFloors(scene);
   const city = buildCity(scene);
+  const home = buildHome(scene);
+  office.interior.visible = false;
+  extra.show(-1);
   if (extra.setCalm) extra.setCalm(reduce);
   const outsidePieces = [];
   scene.traverse((obj) => {
@@ -207,6 +221,8 @@ function startScene(botInfos) {
     office.gloss.material.envMap = envMap;
     extra.glosses.forEach((mesh) => { mesh.material.envMap = envMap; });
     if (city.water) city.water.envMap = envMap;
+    if (home.gloss) home.gloss.material.envMap = envMap;
+    if (home.water) home.water.envMap = envMap;
   }
   const staff = createStaff(scene);
   const ceo = createCeo(scene);
@@ -244,11 +260,13 @@ function startScene(botInfos) {
   scene.add(ring);
 
   const narrowQuery = window.matchMedia("(max-width: 760px)");
+  let floorId = HOME_ID;
   function narrow() {
     return narrowQuery.matches || viewport.clientWidth < 760;
   }
   function homeView() {
-    return narrow() ? HOME.narrow : HOME.wide;
+    if (floorId === HOME_ID) return narrow() ? home.view.narrow : home.view.wide;
+    return narrow() ? TOWER_VIEW.narrow : TOWER_VIEW.wide;
   }
 
   let quality = "high";
@@ -361,6 +379,14 @@ function startScene(botInfos) {
     office.setNight(k);
     extra.setNight(k);
     city.setNight(k);
+    home.setNight(k);
+    if (floorId === HOME_ID) {
+      warm.position.set(34, 2.8, 31);
+      cool.position.set(39, 2.6, 28);
+    } else {
+      warm.position.set(-1.2, 2.4, 1.4);
+      cool.position.set(6.2, 2.3, -5);
+    }
     if (timeButton) {
       const labels = { auto: "Auto", day: "Day", night: "Night" };
       timeButton.textContent = labels[timeMode];
@@ -529,13 +555,13 @@ function startScene(botInfos) {
   let intro = null;
   const introSkip = document.getElementById("intro-skip");
   if (!reduce && !debug) {
-    const home = homeView();
+    const startView = homeView();
     intro = {
       t: 0,
-      fromPos: new THREE.Vector3(2.4, 7.2, 24),
-      toPos: new THREE.Vector3(home.pos[0], home.pos[1], home.pos[2]),
-      fromTgt: new THREE.Vector3(0.05, 4.0, 13.2),
-      toTgt: new THREE.Vector3(home.target[0], home.target[1], home.target[2]),
+      fromPos: new THREE.Vector3(62, 16, 8),
+      toPos: new THREE.Vector3(startView.pos[0], startView.pos[1], startView.pos[2]),
+      fromTgt: new THREE.Vector3(18, 4.0, 16),
+      toTgt: new THREE.Vector3(startView.target[0], startView.target[1], startView.target[2]),
     };
     camera.position.copy(intro.fromPos);
     controls.target.copy(intro.fromTgt);
@@ -664,9 +690,10 @@ function startScene(botInfos) {
 
   function clampTarget() {
     const target = controls.target;
-    const x = THREE.MathUtils.clamp(target.x, -8.5, 8.5);
-    const y = THREE.MathUtils.clamp(target.y, 0.25, 2.4);
-    const z = THREE.MathUtils.clamp(target.z, -6.8, 12);
+    const homeNow = floorId === HOME_ID;
+    const x = THREE.MathUtils.clamp(target.x, homeNow ? 22 : -8.5, homeNow ? 46 : 8.5);
+    const y = THREE.MathUtils.clamp(target.y, 0.25, homeNow ? 4.2 : 2.4);
+    const z = THREE.MathUtils.clamp(target.z, homeNow ? 16 : -6.8, homeNow ? 46 : 12);
     if (x !== target.x || y !== target.y || z !== target.z) {
       const dx = x - target.x;
       const dy = y - target.y;
@@ -727,7 +754,6 @@ function startScene(botInfos) {
   let smoothTime = 0;
   const clock = new THREE.Clock();
   const followDelta = new THREE.Vector3();
-  let floorId = 42;
   let floorBusy = false;
   let ceoOn = false;
   let walkOn = false;
@@ -748,6 +774,7 @@ function startScene(botInfos) {
   const lookGoal = new THREE.Vector3();
 
   function blockedCell(x, z) {
+    if (floorId === HOME_ID) return !!home.pointBlocked(x, z);
     if (floorId === 42) {
       if (x < -9.6 || x > 9.6 || z < -7.6 || z > 12.7) return true;
       return !!office.pointBlocked(x, z);
@@ -760,18 +787,20 @@ function startScene(botInfos) {
   let pendingFloor = null;
   function commitFloor(next) {
     floorId = next;
+    const atHome = next === HOME_ID;
     office.interior.visible = next === 42;
-    extra.show(next);
+    extra.show(atHome ? -1 : next);
+    home.group.visible = true;
     const floor = extra.active(next);
-    const blocked = next === 42 ? office.pointBlocked : (floor ? floor.pointBlocked : null);
-    if (crew.setActiveFloor) crew.setActiveFloor(next, floor ? floor.stations : null, blocked);
+    const blocked = atHome ? home.pointBlocked : next === 42 ? office.pointBlocked : (floor ? floor.pointBlocked : null);
+    if (crew.setActiveFloor) crew.setActiveFloor(atHome ? -1 : next, floor ? floor.stations : null, blocked);
     else crew.setVisible(next === 42);
-    staff.show(next);
-    // Open spots with a clear view. The lab used to drop you on the black VR mat.
-    const stand = next === 44 ? [0.2, 3.8]
-      : next === 0 ? [0.6, 9.2]
-        : next === 43 ? [-3.6, 6.8]
-          : [1.4, 7.4];
+    staff.show(atHome ? -1 : next);
+    const stand = atHome ? [home.spawn.x, home.spawn.z]
+      : next === 44 ? [0.2, 3.8]
+        : next === 0 ? [0.6, 9.2]
+          : next === 43 ? [-3.6, 6.8]
+            : [1.4, 7.4];
     if (ceoOn) ceo.place(stand[0], stand[1]);
     if (walkOn) {
       walker.x = stand[0];
@@ -780,20 +809,29 @@ function startScene(botInfos) {
     document.querySelectorAll("#floor-switch button").forEach((button) => {
       button.setAttribute("aria-pressed", Number(button.dataset.floor) === next ? "true" : "false");
     });
+    const homeButton = document.getElementById("btn-home");
+    if (homeButton) homeButton.setAttribute("aria-pressed", atHome ? "true" : "false");
   }
+  function goHome() {
+    setFloor(HOME_ID);
+  }
+  commitFloor(HOME_ID);
+  walker.x = home.spawn.x;
+  walker.z = home.spawn.z;
+  ceo.place(home.spawn.x, home.spawn.z);
   function setFloor(id) {
     const next = Number(id);
-    if ([0, 41, 42, 43, 44].indexOf(next) < 0 || next === floorId) return;
+    if ([HOME_ID, 0, 41, 42, 43, 44].indexOf(next) < 0 || next === floorId) return;
     if (floorBusy) {
       if (ride && !ride.swapped) ride.next = next;
       else pendingFloor = next;
       return;
     }
     floorBusy = true;
-    const names = { 0: "Lobby", 41: "Sales floor", 42: "Luke's Bot HQ", 43: "Innovation lab", 44: "Penthouse" };
+    const names = { [-1]: "Luke's home", 0: "Lobby", 41: "Sales floor", 42: "Luke's Bot HQ", 43: "Innovation lab", 44: "Penthouse" };
     if (floorCard) {
       floorCard.hidden = false;
-      floorCard.textContent = (next === 0 ? "G" : next === 44 ? "PH" : "Floor " + next) + " · " + names[next];
+      floorCard.textContent = next === HOME_ID ? "Home · Luke Diepenhorst" : (next === 0 ? "G" : next === 44 ? "PH" : "Floor " + next) + " · " + names[next];
     }
     if (reduce) {
       commitFloor(next);
@@ -805,6 +843,7 @@ function startScene(botInfos) {
       t: 0,
       next: next,
       swapped: false,
+      fromHome: floorId === HOME_ID || next === HOME_ID,
       from: camera.position.clone(),
       fromT: controls.target.clone(),
     };
@@ -831,11 +870,19 @@ function startScene(botInfos) {
       placeWalkerCamera();
     } else if (!ceoOn) {
       const dip = Math.sin(k * Math.PI);
-      camera.position.copy(ride.from);
-      if (ride.from.y > 12) camera.position.y = Math.max(14.5, ride.from.y - dip * 2.2);
-      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -16, 30);
-      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -16, 36);
-      controls.target.copy(ride.fromT);
+      if (ride.fromHome) {
+        const dest = ride.next === HOME_ID ? home.view.wide : TOWER_VIEW.wide;
+        const fly = smoothstep(k);
+        camera.position.lerpVectors(ride.from, new THREE.Vector3(dest.pos[0], dest.pos[1] + 8, dest.pos[2]), fly);
+        camera.position.y += dip * 10;
+        controls.target.lerpVectors(ride.fromT, new THREE.Vector3(dest.target[0], dest.target[1], dest.target[2]), fly);
+      } else {
+        camera.position.copy(ride.from);
+        if (ride.from.y > 12) camera.position.y = Math.max(14.5, ride.from.y - dip * 2.2);
+        camera.position.x = THREE.MathUtils.clamp(camera.position.x, -16, 30);
+        camera.position.z = THREE.MathUtils.clamp(camera.position.z, -16, 36);
+        controls.target.copy(ride.fromT);
+      }
       camera.lookAt(controls.target);
     }
     if (k >= 1) {
@@ -926,7 +973,8 @@ function startScene(botInfos) {
     stopFollow();
     ceoOn = true;
     controls.enabled = false;
-    ceo.place(ceo.state.x, ceo.state.z);
+    if (floorId === HOME_ID) ceo.place(home.spawn.x, home.spawn.z);
+    else ceo.place(ceo.state.x, ceo.state.z);
     ceo.group.visible = true;
     syncCeoUi();
   }
@@ -1014,6 +1062,7 @@ function startScene(botInfos) {
       office.setQuality(quality);
       extra.setQuality(quality);
       city.setQuality(quality);
+      home.setQuality(quality);
       sun.castShadow = quality === "high";
       renderer.shadowMap.enabled = quality === "high";
       resize();
@@ -1021,6 +1070,8 @@ function startScene(botInfos) {
     });
   }
   renderer.domElement.addEventListener("pointerdown", () => audio.unlock());
+  const homeButton = document.getElementById("btn-home");
+  if (homeButton) homeButton.addEventListener("click", () => goHome());
   if (birdButton) birdButton.addEventListener("click", () => setBird(!bird));
   if (ceoButton) ceoButton.addEventListener("click", () => { if (ceoOn) stopCeo(); else startCeo(); });
   if (exitButton) exitButton.addEventListener("click", () => stopCeo());
@@ -1043,6 +1094,10 @@ function startScene(botInfos) {
     tween = null;
     walkOn = true;
     controls.enabled = false;
+    if (floorId === HOME_ID) {
+      walker.x = home.spawn.x;
+      walker.z = home.spawn.z;
+    }
     if (joystick) joystick.hidden = false;
     if (walkButton) walkButton.setAttribute("aria-pressed", "true");
     if (exitButton) exitButton.hidden = false;
@@ -1100,6 +1155,10 @@ function startScene(botInfos) {
       event.preventDefault();
     }
     if (event.key === "?" || event.key === "h" || event.key === "H") setHelp(help ? help.hidden : true);
+    if (!event.metaKey && !event.ctrlKey && (event.code === "Digit9" || event.code === "Numpad9" || event.code === "KeyB")) {
+      goHome();
+      event.preventDefault();
+    }
     if ((ceoOn || walkOn) && ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(event.code) >= 0) {
       event.preventDefault();
     }
@@ -1166,6 +1225,7 @@ function startScene(botInfos) {
         office.setQuality("low");
         extra.setQuality("low");
         city.setQuality("low");
+        home.setQuality("low");
         staff.setQuality("low");
       if (crew.setQuality) crew.setQuality("low");
         sun.castShadow = false;
@@ -1177,6 +1237,7 @@ function startScene(botInfos) {
         office.setQuality("high");
         extra.setQuality("high");
         city.setQuality("high");
+        home.setQuality("high");
         staff.setQuality("high");
       if (crew.setQuality) crew.setQuality("high");
         sun.castShadow = true;
@@ -1188,6 +1249,7 @@ function startScene(botInfos) {
     office.update(t);
     extra.update(t);
     city.update(t);
+    home.update(t, botInfos);
     const followAt = ceoOn ? ceo.state : walkOn ? walker : { x: controls.target.x, z: controls.target.z };
     if (crew.setFollowPoint) crew.setFollowPoint(followAt.x, followAt.z);
     crew.update(dt, t);
@@ -1208,9 +1270,14 @@ function startScene(botInfos) {
         3.4,
         ceo.state.z - Math.cos(ceo.state.yaw) * 3.6
       );
-      camGoal.x = THREE.MathUtils.clamp(camGoal.x, -8.6, 8.6);
-      // Stay north of the south wall. A pull-back past z 7.8 looks straight into that wall.
-      camGoal.z = THREE.MathUtils.clamp(camGoal.z, -6.4, 6.8);
+      if (floorId === HOME_ID) {
+        camGoal.x = THREE.MathUtils.clamp(camGoal.x, 24, 44);
+        camGoal.z = THREE.MathUtils.clamp(camGoal.z, 20, 44);
+      } else {
+        camGoal.x = THREE.MathUtils.clamp(camGoal.x, -8.6, 8.6);
+        // Stay north of the south wall. A pull-back past z 7.8 looks straight into that wall.
+        camGoal.z = THREE.MathUtils.clamp(camGoal.z, -6.4, 6.8);
+      }
       camGoal.y = Math.max(1.8, camGoal.y);
       lookGoal.set(ceo.state.x, 1.05, ceo.state.z);
       camera.position.lerp(camGoal, 0.18);
@@ -1311,7 +1378,7 @@ function startScene(botInfos) {
 
     if (!tween && !intro && !tour && !ceoOn && !bird && !ride) controls.update();
     // The opening shot and the tour look outside the orbit box.
-    if (!intro && !tour && !ceoOn && !bird) clampTarget();
+    if (!intro && !tour && !ceoOn && !bird && !ride) clampTarget();
 
     const selected = window.BotHQ ? window.BotHQ.selectedId : null;
     const selectedBot = selected ? crew.get(selected) : null;
@@ -1376,6 +1443,7 @@ function startScene(botInfos) {
       office.setQuality(quality);
       extra.setQuality(quality);
       city.setQuality(quality);
+      home.setQuality(quality);
       staff.setQuality(quality);
       if (crew.setQuality) crew.setQuality(quality);
     },
@@ -1421,6 +1489,20 @@ function startScene(botInfos) {
     },
     setFloor: function (id) {
       setFloor(id);
+    },
+    goHome: function () {
+      goHome();
+    },
+    triangles: function () {
+      return {
+        home: countTriangles(home.group),
+        city: countTriangles(city.group),
+        floor42: countTriangles(office.interior),
+        lobby: extra.groups ? countTriangles(extra.groups[0]) : 0,
+        sales: extra.groups ? countTriangles(extra.groups[41]) : 0,
+        lab: extra.groups ? countTriangles(extra.groups[43]) : 0,
+        pent: extra.groups ? countTriangles(extra.groups[44]) : 0,
+      };
     },
     bird: function (on) {
       setBird(on !== false);

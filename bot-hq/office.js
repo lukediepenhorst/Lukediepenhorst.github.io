@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { BRAND, drawLogo } from "./brand.js";
+import { cofferedCeiling, column, glowMaterial, litMaterial, merge, mullions, plant, sphere } from "./kit.js";
 
 /*
   Builds the office and the walking graph.
@@ -1343,7 +1344,7 @@ export function buildOffice(scene, bots, options) {
     return mesh;
   }
 
-  const litMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const litMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: false });
   const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
   const glassMat = new THREE.MeshBasicMaterial({
     map: windowTexture(),
@@ -1699,6 +1700,23 @@ export function buildOffice(scene, bots, options) {
   gloss.receiveShadow = true;
   gloss.raycast = function () {};
   interior.add(gloss);
+
+  // Extra architecture so Floor 42 stays the density baseline.
+  const extraLit = [];
+  const extraGlow = [];
+  cofferedCeiling(extraLit, extraGlow, "#f3eee6", "#e0d3c2", 2.52, -9.6, 9.6, -7.6, 12.4, 1.55);
+  [-8.6, -4.4, 4.4, 8.6].forEach((x) => column(extraLit, extraGlow, x, 10.6, 2.4, "#f7f3ea", "#c48958"));
+  mullions(extraLit, "#cfd6de", 0, 1.25, -7.88, 19.2, 2.2, 0, 12);
+  mullions(extraLit, "#cfd6de", -9.88, 1.25, 2.2, 20.2, 2.2, Math.PI / 2, 12);
+  mullions(extraLit, "#cfd6de", 9.88, 1.25, 2.2, 20.2, 2.2, Math.PI / 2, 12);
+  for (let i = 0; i < 18; i += 1) {
+    plant(extraLit, -8.8 + (i % 9) * 2.15, i < 9 ? -7.1 : 11.6, 0.8 + (i % 3) * 0.1);
+  }
+  for (let i = 0; i < 14; i += 1) {
+    sphere(extraGlow, "#ffb15a", 0.06, -8 + i * 1.2, 2.38, i % 2 ? 1.2 : -2.2, 10);
+  }
+  merge(extraLit, litMaterial(), interior);
+  merge(extraGlow, glowMaterial(), interior);
 
   function setQuality(level) {
     qualityLevel = level;
