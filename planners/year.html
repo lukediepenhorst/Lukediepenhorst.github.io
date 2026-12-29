@@ -1,0 +1,2029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Year Planner — Liquid Glass</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7a2f'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+
+:root {
+  --accent: #ff7a2f;
+  --accent-2: #ffb36b;
+  --accent-rgb: 255, 122, 47;
+  --accent-2-rgb: 255, 179, 107;
+  --bg-deep: #070b16;
+  --text: #f8fafc;
+  --text-soft: rgba(241, 245, 249, 0.76);
+  --text-muted: rgba(226, 232, 240, 0.54);
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(255, 255, 255, 0.12) 100%);
+  --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 50%, rgba(255, 255, 255, 0.16) 100%);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-border-soft: rgba(255, 255, 255, 0.18);
+  --glass-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.46),
+    inset 1px 0 1px rgba(255, 255, 255, 0.20),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.24),
+    inset 0 0 28px rgba(var(--accent-rgb), 0.09),
+    0 14px 40px rgba(0, 0, 0, 0.34),
+    0 2px 10px rgba(0, 0, 0, 0.18);
+  --pill-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.44),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.22),
+    0 6px 18px rgba(0, 0, 0, 0.22);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-card: 26px;
+  --radius-pill: 999px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Rich luminous atmospheric backdrop that shows through the clear Liquid Glass */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 15% 10%, #1a2855 0%, #0d1633 45%, #070b16 100%);
+}
+
+.backdrop .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  -webkit-filter: blur(72px);
+  opacity: 0.72;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.backdrop .orb-1 {
+  width: 62vw;
+  height: 62vw;
+  max-width: 680px;
+  max-height: 680px;
+  top: -16%;
+  left: -14%;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.62) 0%, rgba(var(--accent-rgb), 0.14) 55%, transparent 74%);
+  animation: drift1 22s ease-in-out infinite alternate;
+}
+
+.backdrop .orb-2 {
+  width: 56vw;
+  height: 56vw;
+  max-width: 620px;
+  max-height: 620px;
+  top: 22%;
+  right: -18%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.46) 0%, rgba(99, 102, 241, 0.22) 52%, transparent 74%);
+  animation: drift2 26s ease-in-out infinite alternate;
+}
+
+.backdrop .orb-3 {
+  width: 68vw;
+  height: 68vw;
+  max-width: 720px;
+  max-height: 720px;
+  bottom: -24%;
+  left: 16%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.42) 0%, rgba(var(--accent-rgb), 0.24) 48%, transparent 74%);
+  animation: drift3 28s ease-in-out infinite alternate;
+}
+
+.backdrop .orb-4 {
+  width: 38vw;
+  height: 38vw;
+  max-width: 420px;
+  max-height: 420px;
+  top: 52%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.28) 0%, rgba(var(--accent-2-rgb), 0.16) 55%, transparent 75%);
+  animation: drift2 20s ease-in-out infinite alternate-reverse;
+}
+
+.backdrop .horizon {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 40% at 50% 0%, rgba(255, 255, 255, 0.10) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 30%, rgba(4, 7, 15, 0.42) 100%);
+}
+
+@keyframes drift1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(6%, 8%, 0) scale(1.08); }
+}
+@keyframes drift2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-7%, 6%, 0) scale(1.06); }
+}
+@keyframes drift3 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(5%, -7%, 0) scale(1.07); }
+}
+
+/* Main container */
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 14px 44px;
+}
+
+@media (min-width: 720px) {
+  .app { padding: 24px 24px 56px; }
+}
+
+/* Clear Liquid Glass Panel */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.08);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease-out), border-color 0.3s ease;
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 28%, transparent 52%, rgba(255, 255, 255, 0.06) 100%);
+  z-index: 0;
+}
+
+.glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Liquid Glass Pill Button */
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--pill-shadow);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.28s var(--spring), background-color 0.2s ease, opacity 0.2s ease;
+  text-decoration: none;
+}
+
+.g-btn:active {
+  transform: scale(0.93);
+}
+
+.g-btn.accent {
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.78) 0%, rgba(var(--accent-rgb), 0.46) 100%);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    0 6px 22px rgba(var(--accent-rgb), 0.36);
+}
+
+.g-btn.icon-only {
+  width: 40px;
+  padding: 0;
+  font-size: 19px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 24px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-link {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 16px;
+  transition: transform 0.28s var(--spring);
+}
+.home-link:active { transform: scale(0.9); }
+
+.brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.brand-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Accent Color Swatches */
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  position: relative;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s var(--spring), border-color 0.2s ease;
+}
+
+.swatch:active { transform: scale(0.86); }
+.swatch.active {
+  transform: scale(1.16);
+  border-color: #ffffff;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.65), 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 14px var(--sw-color);
+}
+
+/* Date Navigation Bar */
+.datebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 22px;
+}
+
+.date-center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
+}
+
+.date-label {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.today-pill {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--accent-rgb), 0.24);
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  color: #fff;
+  font-weight: 600;
+  transition: transform 0.28s var(--spring), opacity 0.2s ease;
+}
+.today-pill:active { transform: scale(0.92); }
+.today-pill.is-today { opacity: 0.55; }
+
+/* Smooth date transition wrapper */
+.day-stage {
+  transition: opacity 0.22s var(--ease-out), transform 0.26s var(--ease-out);
+  will-change: opacity, transform;
+}
+.day-stage.switching {
+  opacity: 0.22;
+  transform: translate3d(0, 8px, 0);
+}
+
+/* Glass Card Header & Pill */
+.card {
+  padding: 18px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.pill.glow {
+  background: rgba(var(--accent-rgb), 0.26);
+  border-color: rgba(var(--accent-rgb), 0.56);
+  color: #fff;
+}
+
+/* Glass Input */
+.g-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.24);
+  color: var(--text);
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.g-input::placeholder {
+  color: var(--text-muted);
+}
+
+.g-input:focus {
+  border-color: rgba(var(--accent-rgb), 0.78);
+  background: rgba(0, 0, 0, 0.30);
+}
+
+/* Footer */
+.footer {
+  margin-top: 20px;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 22px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 99;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(25, 32, 52, 0.84) 0%, rgba(15, 20, 36, 0.78) 100%);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 14px 36px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 16px, 0) scale(0.95);
+  transition: opacity 0.25s var(--ease-out), transform 0.35s var(--spring);
+}
+.toast.show {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+
+.add-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.add-row .g-btn { white-space: nowrap; flex-shrink: 0; }
+.mini-btn { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.24); font-size: 16px; font-weight: 700; flex-shrink: 0; transition: transform 0.25s var(--spring); }
+.mini-btn:active { transform: scale(0.88); }
+.del-btn { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 17px; flex-shrink: 0; transition: transform 0.25s var(--spring), background-color 0.2s ease, color 0.2s ease; }
+.del-btn:active { transform: scale(0.86); background: rgba(255, 255, 255, 0.12); color: #fff; }
+.hint { margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop .orb { animation: none !important; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Score Hero Card */
+.score-card {
+  padding: 22px 20px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+@media (min-width: 680px) {
+  .score-card {
+    grid-template-columns: 180px 1fr;
+    padding: 24px 28px;
+  }
+}
+
+.ring-wrap {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-svg {
+  width: 164px;
+  height: 164px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 12;
+}
+
+.ring-glow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 16;
+  stroke-linecap: round;
+  opacity: 0.34;
+  filter: blur(8px);
+  -webkit-filter: blur(8px);
+  transition: stroke-dashoffset 0.7s var(--ease-out);
+}
+
+.ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.7s var(--ease-out);
+}
+
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ring-num {
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.ring-max {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.ring-wrap.perfect {
+  animation: ringPop 0.65s var(--spring);
+}
+@keyframes ringPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+
+.score-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.score-headline {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.score-sub {
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+
+.breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 520px) {
+  .breakdown { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.b-item {
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.b-item .b-lbl {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.b-item .b-val {
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+/* Main Dashboard Grid */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 820px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .water-card  { grid-column: span 6; }
+  .sleep-card  { grid-column: span 6; }
+  .three-card  { grid-column: span 6; }
+  .habits-card { grid-column: span 6; }
+  .goals-card  { grid-column: span 12; }
+  .year-card   { grid-column: span 12; }
+}
+
+/* Metric Display */
+.metric-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.metric-big {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.metric-unit {
+  font-size: 14px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+/* Water Glasses */
+.glasses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.glass-cup {
+  width: 38px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s var(--spring), border-color 0.2s ease;
+}
+
+.glass-cup:active { transform: scale(0.88); }
+
+.glass-cup .cup-fill {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  top: 10px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(var(--accent-2-rgb), 0.92) 0%, rgba(var(--accent-rgb), 0.85) 100%);
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 0.38s var(--spring), opacity 0.24s ease;
+}
+
+.glass-cup.full {
+  border-color: rgba(var(--accent-rgb), 0.72);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.30);
+}
+
+.glass-cup.full .cup-fill {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.glass-cup.pop {
+  animation: cupPop 0.4s var(--spring);
+}
+@keyframes cupPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.cup-drop {
+  position: relative;
+  z-index: 1;
+  font-size: 15px;
+  opacity: 0.72;
+  transition: opacity 0.2s ease, transform 0.3s var(--spring);
+}
+.glass-cup.full .cup-drop {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+/* Sleep Bar (GPU scaleX only) */
+.sleep-head-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.moon-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.25) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.bar-track {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.55);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.45s var(--ease-out);
+  will-change: transform;
+}
+
+/* Stepper & Goal Row */
+.stepper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-soft);
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mini-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 16px;
+  font-weight: 700;
+  transition: transform 0.25s var(--spring);
+}
+.mini-btn:active { transform: scale(0.88); }
+
+/* Lists: 3 Things & Habits */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--spring);
+}
+
+.item-row.done {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.check-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  flex-shrink: 0;
+  transition: transform 0.32s var(--spring), background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.check-btn:active { transform: scale(0.86); }
+
+.check-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: #fff;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.2s ease, transform 0.32s var(--spring);
+}
+
+.item-row.done .check-btn {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.55);
+  transform: scale(1.04);
+}
+
+.item-row.done .check-btn svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.num-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-soft);
+  flex-shrink: 0;
+}
+
+.row-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 14.5px;
+  color: var(--text);
+  padding: 6px 2px;
+}
+
+.row-input::placeholder { color: var(--text-muted); }
+
+.item-row.done .row-input {
+  text-decoration: line-through;
+  color: var(--text-soft);
+}
+
+.del-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 17px;
+  flex-shrink: 0;
+  transition: transform 0.25s var(--spring), background-color 0.2s ease, color 0.2s ease;
+}
+.del-btn:active { transform: scale(0.86); background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+.add-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Goals */
+.goals-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (min-width: 680px) {
+  .goals-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.goal-item {
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.goal-ring {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goal-ring svg {
+  width: 54px;
+  height: 54px;
+  transform: rotate(-90deg);
+}
+
+.goal-ring .t { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 5; }
+.goal-ring .f { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.4s var(--ease-out); }
+.goal-ring span {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.goal-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.goal-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.goal-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.goal-range {
+  flex: 1;
+  accent-color: var(--accent);
+  height: 6px;
+  cursor: pointer;
+}
+
+/* 2027 Heatmap */
+.year-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.year-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (min-width: 580px) {
+  .year-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.heat-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.heat-months {
+  display: grid;
+  grid-template-columns: repeat(53, 13px);
+  gap: 3px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  min-width: 845px;
+}
+
+.heat-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  grid-auto-flow: column;
+  grid-auto-columns: 13px;
+  gap: 3px;
+  min-width: 845px;
+}
+
+.heat-cell {
+  width: 13px;
+  height: 13px;
+  border-radius: 3.5px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s var(--spring);
+}
+.heat-cell:active { transform: scale(1.3); }
+.heat-cell.l1 { background: rgba(var(--accent-rgb), 0.28); border-color: rgba(var(--accent-rgb), 0.35); }
+.heat-cell.l2 { background: rgba(var(--accent-rgb), 0.52); border-color: rgba(var(--accent-rgb), 0.6); }
+.heat-cell.l3 { background: rgba(var(--accent-rgb), 0.78); border-color: rgba(var(--accent-rgb), 0.85); }
+.heat-cell.l4 { background: var(--accent); border-color: #fff; box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7); }
+.heat-cell.sel { outline: 2px solid #fff; outline-offset: 1px; }
+.heat-cell.pad { opacity: 0; pointer-events: none; }
+
+.heat-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+.heat-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+  <div class="horizon"></div>
+</div>
+
+<main class="app">
+  <header class="glass topbar">
+    <div class="brand-row">
+      <a class="home-link" href="./index.html" aria-label="Home" title="All Planners">⌂</a>
+      <div>
+        <div class="brand-title">Year Planner</div>
+        <div class="brand-sub">Liquid Glass · Daily Score</div>
+      </div>
+    </div>
+    <div class="swatches" id="swatches" role="group" aria-label="Accent color"></div>
+  </header>
+
+  <nav class="glass datebar" aria-label="Date navigation">
+    <button type="button" class="g-btn icon-only" id="prevDay" aria-label="Previous day">‹</button>
+    <div class="date-center">
+      <span class="date-label" id="dateLabel">Today</span>
+      <button type="button" class="today-pill" id="todayBtn">Today</button>
+    </div>
+    <button type="button" class="g-btn icon-only" id="nextDay" aria-label="Next day">›</button>
+  </nav>
+
+  <div class="day-stage" id="dayStage">
+    <section class="glass score-card">
+      <div class="ring-wrap" id="ringWrap">
+        <svg class="ring-svg" viewBox="0 0 164 164" aria-hidden="true">
+          <circle class="ring-track" cx="82" cy="82" r="66"></circle>
+          <circle class="ring-glow" id="ringGlow" cx="82" cy="82" r="66"></circle>
+          <circle class="ring-fill" id="ringFill" cx="82" cy="82" r="66"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-num" id="scoreNum">0</div>
+          <div class="ring-max">OUT OF 100</div>
+        </div>
+      </div>
+      <div class="score-meta">
+        <div>
+          <div class="score-headline" id="scoreHeadline">Ready to lock in.</div>
+          <div class="score-sub" id="scoreSub">Track water, sleep, 3 things, and habits to hit 100.</div>
+        </div>
+        <div class="breakdown">
+          <div class="b-item"><div class="b-lbl">Water</div><div class="b-val" id="bWater">0%</div></div>
+          <div class="b-item"><div class="b-lbl">Sleep</div><div class="b-val" id="bSleep">0%</div></div>
+          <div class="b-item"><div class="b-lbl">3 Things</div><div class="b-val" id="bThree">0/3</div></div>
+          <div class="b-item"><div class="b-lbl">Habits</div><div class="b-val" id="bHabits">0/4</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="glass card water-card">
+        <div class="card-head">
+          <div class="card-title"><span>💧</span>Water</div>
+          <span class="pill" id="waterPill">0%</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-big" id="waterNum">0</span>
+          <span class="metric-unit" id="waterUnit">glasses</span>
+        </div>
+        <div class="glasses" id="glasses"></div>
+        <div class="stepper">
+          <button type="button" class="g-btn" id="waterMinus" aria-label="Remove a glass">− 1</button>
+          <button type="button" class="g-btn accent" id="waterPlus" aria-label="Add a glass">+ 1 Glass</button>
+        </div>
+        <div class="goal-row">
+          <span>Daily goal</span>
+          <span class="mini-step">
+            <button type="button" class="mini-btn" id="waterGoalMinus" aria-label="Lower water goal">−</button>
+            <strong id="waterGoal">8</strong>
+            <button type="button" class="mini-btn" id="waterGoalPlus" aria-label="Raise water goal">+</button>
+          </span>
+        </div>
+      </article>
+
+      <article class="glass card sleep-card">
+        <div class="card-head">
+          <div class="card-title"><span>🌙</span>Sleep</div>
+          <span class="pill" id="sleepPill">0%</span>
+        </div>
+        <div class="sleep-head-row">
+          <div class="moon-badge" aria-hidden="true">🌙</div>
+          <div class="metric-row" style="margin:0">
+            <span class="metric-big" id="sleepNum">0</span>
+            <span class="metric-unit">hrs</span>
+          </div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="sleepBar"></div></div>
+        <div class="stepper">
+          <button type="button" class="g-btn" id="sleepMinus" aria-label="Less sleep">− 0.5h</button>
+          <button type="button" class="g-btn accent" id="sleepPlus" aria-label="More sleep">+ 0.5h</button>
+        </div>
+        <div class="goal-row">
+          <span>Sleep goal (hrs)</span>
+          <span class="mini-step">
+            <button type="button" class="mini-btn" id="sleepGoalMinus" aria-label="Lower sleep goal">−</button>
+            <strong id="sleepGoal">8</strong>
+            <button type="button" class="mini-btn" id="sleepGoalPlus" aria-label="Raise sleep goal">+</button>
+          </span>
+        </div>
+      </article>
+
+      <article class="glass card three-card">
+        <div class="card-head">
+          <div class="card-title"><span>🎯</span>3 Things for Today</div>
+          <span class="pill" id="threePill">0 / 3</span>
+        </div>
+        <div class="list" id="threeList"></div>
+        <div class="hint">Tap a line to type it. Tap the circle to check it off.</div>
+      </article>
+
+      <article class="glass card habits-card">
+        <div class="card-head">
+          <div class="card-title"><span>🔥</span>Habits</div>
+          <span class="pill" id="habitsPill">0 / 4</span>
+        </div>
+        <div class="list" id="habitsList"></div>
+        <div class="add-row">
+          <input class="g-input" id="habitInput" placeholder="Add a habit…" maxlength="60" aria-label="New habit">
+          <button type="button" class="g-btn accent" id="habitAdd" aria-label="Add habit">+ Add</button>
+        </div>
+      </article>
+
+      <article class="glass card goals-card">
+        <div class="card-head">
+          <div class="card-title"><span>🏔️</span>Goals</div>
+          <span class="pill" id="goalsPill">0% avg</span>
+        </div>
+        <div class="add-row" style="margin-top:0">
+          <input class="g-input" id="goalInput" placeholder="Add a goal…" maxlength="80" aria-label="New goal">
+          <button type="button" class="g-btn accent" id="goalAdd" aria-label="Add goal">+ Add</button>
+        </div>
+        <div class="goals-grid" id="goalsList"></div>
+      </article>
+
+      <article class="glass card year-card">
+        <div class="card-head">
+          <div class="card-title"><span>📅</span>Year View</div>
+          <div class="year-nav">
+            <button type="button" class="mini-btn" id="yearPrev" aria-label="Previous year">‹</button>
+            <strong id="yearLabel">2027</strong>
+            <button type="button" class="mini-btn" id="yearNext" aria-label="Next year">›</button>
+          </div>
+        </div>
+        <div class="year-stats" id="yearStats"></div>
+        <div class="heat-scroll">
+          <div class="heat-months" id="heatMonths"></div>
+          <div class="heat-grid" id="heat"></div>
+        </div>
+        <div class="heat-legend">
+          <span>Less</span>
+          <i style="background:rgba(255,255,255,0.09)"></i>
+          <i style="background:rgba(var(--accent-rgb),0.28)"></i>
+          <i style="background:rgba(var(--accent-rgb),0.52)"></i>
+          <i style="background:rgba(var(--accent-rgb),0.78)"></i>
+          <i style="background:var(--accent)"></i>
+          <span>More · Tap any day to jump to it</span>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <footer class="glass footer">
+    <span id="storageStatus">Saved on this device · works offline</span>
+    <div class="footer-actions">
+      <button type="button" class="g-btn" id="exportBtn">Export Backup</button>
+      <button type="button" class="g-btn" id="importBtn">Import Backup</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ACCENT_KEY = "lukePlannerAccent";
+  var ACCENTS = [
+    { id: "orange",  name: "Orange",           hex: "#ff7a2f", rgb: "255, 122, 47",  hex2: "#ffb36b", rgb2: "255, 179, 107" },
+    { id: "blue",    name: "Arc Reactor Blue", hex: "#38bdf8", rgb: "56, 189, 248",  hex2: "#7dd3fc", rgb2: "125, 211, 252" },
+    { id: "crimson", name: "Crimson Red",      hex: "#fb3758", rgb: "251, 55, 88",   hex2: "#fda4af", rgb2: "253, 164, 175" },
+    { id: "emerald", name: "Emerald Green",    hex: "#22c55e", rgb: "34, 197, 94",   hex2: "#86efac", rgb2: "134, 239, 172" },
+    { id: "purple",  name: "Royal Purple",     hex: "#a855f7", rgb: "168, 85, 247",  hex2: "#d8b4fe", rgb2: "216, 180, 254" },
+    { id: "gold",    name: "Gold",             hex: "#f5b82e", rgb: "245, 184, 46",  hex2: "#fde047", rgb2: "253, 224, 71" }
+  ];
+
+  var memStore = {};
+  var storagePersistent = false;
+  (function probeStorage() {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        var t = "__luke_probe__";
+        window.localStorage.setItem(t, "1");
+        window.localStorage.removeItem(t);
+        storagePersistent = true;
+      }
+    } catch (e) {
+      storagePersistent = false;
+    }
+  })();
+
+  function safeGet(k) {
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        var v = window.localStorage.getItem(k);
+        if (v !== null) return v;
+      }
+    } catch (e) {}
+    return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+  }
+
+  function safeSet(k, v) {
+    memStore[k] = String(v);
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(k, String(v));
+        storagePersistent = true;
+        return true;
+      }
+    } catch (e) {
+      storagePersistent = false;
+    }
+    return false;
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function fromKey(k) { var p = k.split("-"); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function todayKey() { return keyOf(new Date()); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function applyAccent(id) {
+    var a = ACCENTS[0];
+    for (var i = 0; i < ACCENTS.length; i++) {
+      if (ACCENTS[i].id === id) { a = ACCENTS[i]; break; }
+    }
+    var r = document.documentElement.style;
+    r.setProperty("--accent", a.hex);
+    r.setProperty("--accent-2", a.hex2);
+    r.setProperty("--accent-rgb", a.rgb);
+    r.setProperty("--accent-2-rgb", a.rgb2);
+    safeSet(ACCENT_KEY, a.id);
+    var btns = document.querySelectorAll(".swatch");
+    for (var j = 0; j < btns.length; j++) {
+      var active = btns[j].getAttribute("data-accent") === a.id;
+      if (active) btns[j].classList.add("active"); else btns[j].classList.remove("active");
+      btns[j].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  function buildSwatches() {
+    var wrap = $("swatches");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    for (var i = 0; i < ACCENTS.length; i++) {
+      var a = ACCENTS[i];
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch";
+      b.setAttribute("data-accent", a.id);
+      b.setAttribute("aria-label", a.name + " theme");
+      b.setAttribute("title", a.name);
+      b.style.background = a.hex;
+      b.style.setProperty("--sw-color", a.hex);
+      wrap.appendChild(b);
+    }
+  }
+
+  var reducedMotion = false;
+  try {
+    reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } catch (e) {}
+
+  function animateNumber(el, from, to, duration) {
+    if (!el) return;
+    if (reducedMotion || from === to) {
+      el.textContent = String(Math.round(to));
+      return;
+    }
+    var start = null;
+    var diff = to - from;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = clamp((ts - start) / duration, 0, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(from + diff * eased));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+
+  var KEY = "lukeYearPlannerV2";
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var RING_C = 2 * Math.PI * 66;
+  var GOAL_C = 2 * Math.PI * 22;
+
+  function defaults() {
+    return {
+      app: "year-planner",
+      version: 3,
+      settings: { waterGoal: 8, sleepGoal: 8 },
+      habits: [
+        { id: "h-bible", name: "Bible reading & prayer" },
+        { id: "h-train", name: "Workout / training" },
+        { id: "h-fuel", name: "Eat to fuel (protein + water)" },
+        { id: "h-school", name: "Finish schoolwork" }
+      ],
+      goals: [
+        { id: "g-d1", title: "D1 WR/CB speed & route mastery", progress: 0 },
+        { id: "g-grades", title: "Honor roll", progress: 0 }
+      ],
+      days: {}
+    };
+  }
+
+  function normalize(s) {
+    var d = defaults();
+    if (!s || typeof s !== "object") return d;
+    return {
+      app: "year-planner",
+      version: 3,
+      settings: {
+        waterGoal: clamp(Number(s.settings && s.settings.waterGoal) || 8, 1, 20),
+        sleepGoal: clamp(Number(s.settings && s.settings.sleepGoal) || 8, 1, 14)
+      },
+      habits: Array.isArray(s.habits)
+        ? s.habits.filter(function (h) { return h && h.id; }).map(function (h) { return { id: String(h.id), name: String(h.name || "Habit") }; })
+        : d.habits,
+      goals: Array.isArray(s.goals)
+        ? s.goals.filter(function (g) { return g && g.id; }).map(function (g) { return { id: String(g.id), title: String(g.title || "Goal"), progress: clamp(Number(g.progress) || 0, 0, 100) }; })
+        : d.goals,
+      days: (s.days && typeof s.days === "object") ? s.days : {}
+    };
+  }
+
+  var state = defaults();
+  var selected = todayKey();
+  var viewYear = 2027;
+  var lastScore = 0;
+
+  function load() {
+    try {
+      var raw = safeGet(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) {}
+    return defaults();
+  }
+
+  function save() {
+    safeSet(KEY, JSON.stringify(state));
+    updateStorageStatus();
+  }
+
+  function updateStorageStatus() {
+    var el = $("storageStatus");
+    if (!el) return;
+    el.textContent = storagePersistent
+      ? "Saved on this device · works offline"
+      : "Session mode (browser blocked storage) · use Export Backup to save";
+  }
+
+  function day(k, create) {
+    var d = state.days[k];
+    if (!d && create) {
+      d = state.days[k] = {
+        water: 0,
+        sleep: 0,
+        three: [{ text: "", done: false }, { text: "", done: false }, { text: "", done: false }],
+        habits: {}
+      };
+    }
+    if (d) {
+      if (!Array.isArray(d.three)) d.three = [];
+      while (d.three.length < 3) d.three.push({ text: "", done: false });
+      if (!d.habits || typeof d.habits !== "object") d.habits = {};
+      d.water = Number(d.water) || 0;
+      d.sleep = Number(d.sleep) || 0;
+    }
+    return d || {
+      water: 0,
+      sleep: 0,
+      three: [{ text: "", done: false }, { text: "", done: false }, { text: "", done: false }],
+      habits: {}
+    };
+  }
+
+  function scoreParts(k) {
+    var d = day(k, false);
+    var water = clamp(d.water / state.settings.waterGoal, 0, 1);
+    var sleep = clamp(d.sleep / state.settings.sleepGoal, 0, 1);
+    var threeDone = d.three.filter(function (t) { return t && t.done; }).length;
+    var three = threeDone / 3;
+    var habits = null;
+    var hDone = 0;
+    if (state.habits.length) {
+      hDone = state.habits.filter(function (h) { return d.habits && d.habits[h.id]; }).length;
+      habits = hDone / state.habits.length;
+    }
+    var score = habits === null
+      ? Math.round(((water + sleep + three) / 3) * 100)
+      : Math.round(((water + sleep + three + habits) / 4) * 100);
+    return { score: score, water: water, sleep: sleep, threeDone: threeDone, hDone: hDone, hTotal: state.habits.length };
+  }
+
+  function switchDay(newKey) {
+    var stage = $("dayStage");
+    if (stage && !reducedMotion) {
+      stage.classList.add("switching");
+      setTimeout(function () {
+        selected = newKey;
+        renderAll();
+        stage.classList.remove("switching");
+      }, 110);
+    } else {
+      selected = newKey;
+      renderAll();
+    }
+  }
+
+  function renderHeader() {
+    var d = fromKey(selected);
+    var isToday = selected === todayKey();
+    try {
+      $("dateLabel").textContent = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    } catch (e) {
+      $("dateLabel").textContent = selected;
+    }
+    var tb = $("todayBtn");
+    if (isToday) tb.classList.add("is-today"); else tb.classList.remove("is-today");
+  }
+
+  function renderScore() {
+    var p = scoreParts(selected);
+    var offset = (RING_C * (1 - p.score / 100)).toFixed(2);
+    var fill = $("ringFill");
+    var glow = $("ringGlow");
+    fill.setAttribute("stroke-dasharray", RING_C.toFixed(2));
+    glow.setAttribute("stroke-dasharray", RING_C.toFixed(2));
+    fill.setAttribute("stroke-dashoffset", offset);
+    glow.setAttribute("stroke-dashoffset", offset);
+
+    animateNumber($("scoreNum"), lastScore, p.score, 420);
+    if (p.score === 100 && lastScore < 100) {
+      var rw = $("ringWrap");
+      rw.classList.remove("perfect");
+      void rw.offsetWidth;
+      rw.classList.add("perfect");
+    }
+    lastScore = p.score;
+
+    $("bWater").textContent = Math.round(p.water * 100) + "%";
+    $("bSleep").textContent = Math.round(p.sleep * 100) + "%";
+    $("bThree").textContent = p.threeDone + "/3";
+    $("bHabits").textContent = p.hDone + "/" + p.hTotal;
+
+    var head = "Ready to lock in.";
+    var sub = "Track water, sleep, 3 things, and habits to hit 100.";
+    if (p.score === 100) { head = "Perfect 100. Elite day."; sub = "Every box checked. Stack another one tomorrow."; }
+    else if (p.score >= 75) { head = "Strong momentum."; sub = "Close out the last few pieces to hit 100."; }
+    else if (p.score >= 40) { head = "Building the day."; sub = "Keep knocking out water, tasks, and habits."; }
+    else if (p.score > 0) { head = "Off the line."; sub = "Small wins compound — knock out one more right now."; }
+    $("scoreHeadline").textContent = head;
+    $("scoreSub").textContent = sub;
+  }
+
+  function renderWater(popIdx) {
+    var d = day(selected, false);
+    var goal = state.settings.waterGoal;
+    var pct = Math.round(clamp(d.water / goal, 0, 1) * 100);
+    $("waterNum").textContent = String(d.water);
+    $("waterUnit").textContent = d.water === 1 ? "glass" : "glasses";
+    $("waterGoal").textContent = String(goal);
+    var wp = $("waterPill");
+    wp.textContent = pct + "%";
+    if (pct >= 100) wp.classList.add("glow"); else wp.classList.remove("glow");
+
+    var g = $("glasses");
+    g.innerHTML = "";
+    var n = Math.max(goal, d.water);
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "glass-cup" + (i < d.water ? " full" : "") + (popIdx === i + 1 ? " pop" : "");
+      b.setAttribute("data-glass", String(i + 1));
+      b.setAttribute("aria-label", "Set water to " + (i + 1) + " glasses");
+      b.innerHTML = '<span class="cup-fill"></span><span class="cup-drop">💧</span>';
+      g.appendChild(b);
+    }
+  }
+
+  function fmtHrs(h) { return String(Math.round(h * 10) / 10); }
+  function renderSleep() {
+    var d = day(selected, false);
+    var goal = state.settings.sleepGoal;
+    var ratio = clamp(d.sleep / goal, 0, 1);
+    var pct = Math.round(ratio * 100);
+    $("sleepNum").textContent = fmtHrs(d.sleep);
+    $("sleepGoal").textContent = fmtHrs(goal);
+    var sp = $("sleepPill");
+    sp.textContent = pct + "%";
+    if (pct >= 100) sp.classList.add("glow"); else sp.classList.remove("glow");
+    $("sleepBar").style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  }
+
+  function renderThree() {
+    var d = day(selected, false);
+    var list = $("threeList");
+    var active = document.activeElement;
+    var focusIdx = active && active.getAttribute && active.getAttribute("data-three");
+    list.innerHTML = "";
+    var doneCount = 0;
+    for (var i = 0; i < 3; i++) {
+      var t = d.three[i] || { text: "", done: false };
+      if (t.done) doneCount++;
+      var row = document.createElement("div");
+      row.className = "item-row" + (t.done ? " done" : "");
+      row.innerHTML =
+        '<button type="button" class="check-btn" data-three-check="' + i + '" aria-label="Check thing ' + (i + 1) + '">' + CHECK_SVG + '</button>' +
+        '<span class="num-badge">' + (i + 1) + '</span>';
+      var inp = document.createElement("input");
+      inp.className = "row-input";
+      inp.maxLength = 120;
+      inp.placeholder = "Thing " + (i + 1) + "…";
+      inp.value = t.text || "";
+      inp.setAttribute("data-three", String(i));
+      inp.setAttribute("aria-label", "Thing " + (i + 1));
+      row.appendChild(inp);
+      list.appendChild(row);
+    }
+    var tp = $("threePill");
+    tp.textContent = doneCount + " / 3";
+    if (doneCount === 3) tp.classList.add("glow"); else tp.classList.remove("glow");
+    if (focusIdx !== null && focusIdx !== undefined) {
+      var el = list.querySelector('[data-three="' + focusIdx + '"]');
+      if (el) el.focus();
+    }
+  }
+
+  function renderHabits() {
+    var d = day(selected, false);
+    var list = $("habitsList");
+    list.innerHTML = "";
+    if (!state.habits.length) {
+      list.innerHTML = '<div class="hint">No habits yet. Add one below.</div>';
+    }
+    var doneCount = 0;
+    state.habits.forEach(function (h) {
+      var isDone = !!(d.habits && d.habits[h.id]);
+      if (isDone) doneCount++;
+      var row = document.createElement("div");
+      row.className = "item-row" + (isDone ? " done" : "");
+      row.innerHTML = '<button type="button" class="check-btn" data-habit-check="' + h.id + '" aria-label="Toggle ' + h.name + '">' + CHECK_SVG + '</button>';
+      var inp = document.createElement("input");
+      inp.className = "row-input";
+      inp.maxLength = 60;
+      inp.value = h.name;
+      inp.setAttribute("data-habit-name", h.id);
+      inp.setAttribute("aria-label", "Habit name");
+      row.appendChild(inp);
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del-btn";
+      del.setAttribute("data-habit-del", h.id);
+      del.setAttribute("aria-label", "Delete habit");
+      del.textContent = "×";
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+    var hp = $("habitsPill");
+    hp.textContent = doneCount + " / " + state.habits.length;
+    if (state.habits.length && doneCount === state.habits.length) hp.classList.add("glow"); else hp.classList.remove("glow");
+  }
+
+  function renderGoals() {
+    var list = $("goalsList");
+    list.innerHTML = "";
+    if (!state.goals.length) {
+      list.innerHTML = '<div class="hint">No goals yet. Add one above.</div>';
+      $("goalsPill").textContent = "0 goals";
+      return;
+    }
+    var sum = 0;
+    state.goals.forEach(function (g) {
+      sum += g.progress;
+      var off = (GOAL_C * (1 - g.progress / 100)).toFixed(2);
+      var card = document.createElement("div");
+      card.className = "goal-item";
+      card.innerHTML =
+        '<div class="goal-ring">' +
+          '<svg viewBox="0 0 54 54"><circle class="t" cx="27" cy="27" r="22"></circle><circle class="f" cx="27" cy="27" r="22" stroke-dasharray="' + GOAL_C.toFixed(2) + '" stroke-dashoffset="' + off + '"></circle></svg>' +
+          '<span>' + g.progress + '%</span>' +
+        '</div>' +
+        '<div class="goal-main">' +
+          '<div class="goal-top"></div>' +
+          '<div class="goal-controls">' +
+            '<button type="button" class="mini-btn" data-goal-minus="' + g.id + '" aria-label="Decrease goal progress">−</button>' +
+            '<input type="range" class="goal-range" min="0" max="100" step="5" value="' + g.progress + '" data-goal-range="' + g.id + '" aria-label="Goal progress slider">' +
+            '<button type="button" class="mini-btn" data-goal-plus="' + g.id + '" aria-label="Increase goal progress">+</button>' +
+          '</div>' +
+        '</div>';
+      var top = card.querySelector(".goal-top");
+      var inp = document.createElement("input");
+      inp.className = "row-input";
+      inp.maxLength = 80;
+      inp.value = g.title;
+      inp.setAttribute("data-goal-title", g.id);
+      inp.setAttribute("aria-label", "Goal title");
+      top.appendChild(inp);
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del-btn";
+      del.setAttribute("data-goal-del", g.id);
+      del.setAttribute("aria-label", "Delete goal");
+      del.textContent = "×";
+      top.appendChild(del);
+      list.appendChild(card);
+    });
+    $("goalsPill").textContent = Math.round(sum / state.goals.length) + "% avg";
+  }
+
+  function renderYear() {
+    $("yearLabel").textContent = String(viewYear);
+    var first = new Date(viewYear, 0, 1);
+    var last = new Date(viewYear, 11, 31);
+    var startDow = first.getDay();
+    var monthsEl = $("heatMonths");
+    var gridEl = $("heat");
+    monthsEl.innerHTML = "";
+    gridEl.innerHTML = "";
+
+    var monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var monthCols = {};
+    for (var p = 0; p < startDow; p++) {
+      var padCell = document.createElement("div");
+      padCell.className = "heat-cell pad";
+      gridEl.appendChild(padCell);
+    }
+
+    var logged = 0, scoreSum = 0, perfect = 0, curStreak = 0, bestStreak = 0;
+    var idx = startDow;
+    for (var cur = new Date(first.getTime()); cur <= last; cur = addDays(cur, 1)) {
+      var k = keyOf(cur);
+      var col = Math.floor(idx / 7);
+      if (cur.getDate() === 1) monthCols[col] = monthNames[cur.getMonth()];
+      var sc = state.days[k] ? scoreParts(k).score : 0;
+      if (sc > 0) {
+        logged++;
+        scoreSum += sc;
+        curStreak++;
+        if (curStreak > bestStreak) bestStreak = curStreak;
+        if (sc === 100) perfect++;
+      } else {
+        curStreak = 0;
+      }
+      var cell = document.createElement("button");
+      cell.type = "button";
+      var lv = sc === 0 ? "" : sc < 35 ? " l1" : sc < 65 ? " l2" : sc < 90 ? " l3" : " l4";
+      cell.className = "heat-cell" + lv + (k === selected ? " sel" : "");
+      cell.setAttribute("data-heat", k);
+      cell.setAttribute("title", k + " · " + sc + "/100");
+      cell.setAttribute("aria-label", k + " score " + sc);
+      gridEl.appendChild(cell);
+      idx++;
+    }
+
+    for (var c = 0; c < 53; c++) {
+      var s = document.createElement("span");
+      s.textContent = monthCols[c] || "";
+      monthsEl.appendChild(s);
+    }
+
+    var avg = logged ? Math.round(scoreSum / logged) : 0;
+    $("yearStats").innerHTML =
+      '<div class="b-item"><div class="b-lbl">Days Logged</div><div class="b-val">' + logged + '</div></div>' +
+      '<div class="b-item"><div class="b-lbl">Avg Score</div><div class="b-val">' + avg + '</div></div>' +
+      '<div class="b-item"><div class="b-lbl">Best Streak</div><div class="b-val">' + bestStreak + 'd</div></div>' +
+      '<div class="b-item"><div class="b-lbl">100 Days</div><div class="b-val">' + perfect + '</div></div>';
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderScore();
+    renderWater();
+    renderSleep();
+    renderThree();
+    renderHabits();
+    renderGoals();
+    renderYear();
+    updateStorageStatus();
+  }
+
+  // 1. ATTACH ALL EVENT LISTENERS FIRST (before any storage reads)
+  function bindEvents() {
+    $("swatches").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-accent]") : null;
+      if (b) { applyAccent(b.getAttribute("data-accent")); toast("Color updated"); }
+    });
+
+    $("prevDay").addEventListener("click", function () { switchDay(keyOf(addDays(fromKey(selected), -1))); });
+    $("nextDay").addEventListener("click", function () { switchDay(keyOf(addDays(fromKey(selected), 1))); });
+    $("todayBtn").addEventListener("click", function () { switchDay(todayKey()); });
+
+    $("waterPlus").addEventListener("click", function () {
+      var d = day(selected, true);
+      d.water = clamp(d.water + 1, 0, 24);
+      save(); renderWater(d.water); renderScore(); renderYear();
+    });
+    $("waterMinus").addEventListener("click", function () {
+      var d = day(selected, true);
+      d.water = clamp(d.water - 1, 0, 24);
+      save(); renderWater(); renderScore(); renderYear();
+    });
+    $("glasses").addEventListener("click", function (e) {
+      var g = e.target.closest ? e.target.closest("[data-glass]") : null;
+      if (!g) return;
+      var n = Number(g.getAttribute("data-glass"));
+      var d = day(selected, true);
+      d.water = (d.water === n) ? n - 1 : n;
+      save(); renderWater(d.water); renderScore(); renderYear();
+    });
+    $("waterGoalPlus").addEventListener("click", function () {
+      state.settings.waterGoal = clamp(state.settings.waterGoal + 1, 1, 20);
+      save(); renderWater(); renderScore(); renderYear();
+    });
+    $("waterGoalMinus").addEventListener("click", function () {
+      state.settings.waterGoal = clamp(state.settings.waterGoal - 1, 1, 20);
+      save(); renderWater(); renderScore(); renderYear();
+    });
+
+    $("sleepPlus").addEventListener("click", function () {
+      var d = day(selected, true);
+      d.sleep = clamp(Math.round((d.sleep + 0.5) * 10) / 10, 0, 16);
+      save(); renderSleep(); renderScore(); renderYear();
+    });
+    $("sleepMinus").addEventListener("click", function () {
+      var d = day(selected, true);
+      d.sleep = clamp(Math.round((d.sleep - 0.5) * 10) / 10, 0, 16);
+      save(); renderSleep(); renderScore(); renderYear();
+    });
+    $("sleepGoalPlus").addEventListener("click", function () {
+      state.settings.sleepGoal = clamp(Math.round((state.settings.sleepGoal + 0.5) * 10) / 10, 1, 14);
+      save(); renderSleep(); renderScore(); renderYear();
+    });
+    $("sleepGoalMinus").addEventListener("click", function () {
+      state.settings.sleepGoal = clamp(Math.round((state.settings.sleepGoal - 0.5) * 10) / 10, 1, 14);
+      save(); renderSleep(); renderScore(); renderYear();
+    });
+
+    $("threeList").addEventListener("click", function (e) {
+      var c = e.target.closest ? e.target.closest("[data-three-check]") : null;
+      if (!c) return;
+      var i = Number(c.getAttribute("data-three-check"));
+      var d = day(selected, true);
+      d.three[i].done = !d.three[i].done;
+      save(); renderThree(); renderScore(); renderYear();
+    });
+    $("threeList").addEventListener("input", function (e) {
+      var idx = e.target.getAttribute && e.target.getAttribute("data-three");
+      if (idx === null || idx === undefined) return;
+      var d = day(selected, true);
+      d.three[Number(idx)].text = e.target.value;
+      save();
+    });
+
+    function addHabit() {
+      var inp = $("habitInput");
+      var t = inp.value.trim();
+      if (!t) { inp.focus(); return; }
+      state.habits.push({ id: "h-" + uid(), name: t });
+      inp.value = "";
+      save(); renderHabits(); renderScore(); renderYear();
+      toast("Habit added");
+    }
+    $("habitAdd").addEventListener("click", addHabit);
+    $("habitInput").addEventListener("keydown", function (e) { if (e.key === "Enter") addHabit(); });
+    $("habitsList").addEventListener("click", function (e) {
+      var c = e.target.closest ? e.target.closest("[data-habit-check]") : null;
+      if (c) {
+        var d = day(selected, true);
+        var id = c.getAttribute("data-habit-check");
+        if (d.habits[id]) delete d.habits[id]; else d.habits[id] = true;
+        save(); renderHabits(); renderScore(); renderYear();
+        return;
+      }
+      var del = e.target.closest ? e.target.closest("[data-habit-del]") : null;
+      if (del) {
+        var hid = del.getAttribute("data-habit-del");
+        state.habits = state.habits.filter(function (h) { return h.id !== hid; });
+        save(); renderHabits(); renderScore(); renderYear();
+        toast("Habit removed");
+      }
+    });
+    $("habitsList").addEventListener("input", function (e) {
+      var id = e.target.getAttribute && e.target.getAttribute("data-habit-name");
+      if (!id) return;
+      state.habits.forEach(function (h) { if (h.id === id) h.name = e.target.value; });
+      save();
+    });
+
+    function addGoal() {
+      var inp = $("goalInput");
+      var t = inp.value.trim();
+      if (!t) { inp.focus(); return; }
+      state.goals.push({ id: "g-" + uid(), title: t, progress: 0 });
+      inp.value = "";
+      save(); renderGoals();
+      toast("Goal added");
+    }
+    $("goalAdd").addEventListener("click", addGoal);
+    $("goalInput").addEventListener("keydown", function (e) { if (e.key === "Enter") addGoal(); });
+    $("goalsList").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b) return;
+      var delId = b.getAttribute("data-goal-del");
+      if (delId) {
+        state.goals = state.goals.filter(function (g) { return g.id !== delId; });
+        save(); renderGoals(); toast("Goal removed"); return;
+      }
+      var plusId = b.getAttribute("data-goal-plus");
+      var minusId = b.getAttribute("data-goal-minus");
+      var id = plusId || minusId;
+      if (!id) return;
+      state.goals.forEach(function (g) {
+        if (g.id === id) g.progress = clamp(g.progress + (plusId ? 10 : -10), 0, 100);
+      });
+      save(); renderGoals();
+    });
+    $("goalsList").addEventListener("input", function (e) {
+      var t = e.target;
+      var titleId = t.getAttribute && t.getAttribute("data-goal-title");
+      var rangeId = t.getAttribute && t.getAttribute("data-goal-range");
+      if (titleId) {
+        state.goals.forEach(function (g) { if (g.id === titleId) g.title = t.value; });
+        save();
+      } else if (rangeId) {
+        var v = clamp(Number(t.value) || 0, 0, 100);
+        state.goals.forEach(function (g) { if (g.id === rangeId) g.progress = v; });
+        save();
+        var item = t.closest ? t.closest(".goal-item") : null;
+        if (item) {
+          var ring = item.querySelector(".f");
+          var lbl = item.querySelector(".goal-ring span");
+          if (ring) ring.setAttribute("stroke-dashoffset", (GOAL_C * (1 - v / 100)).toFixed(2));
+          if (lbl) lbl.textContent = v + "%";
+        }
+        var sum = 0;
+        state.goals.forEach(function (g) { sum += g.progress; });
+        $("goalsPill").textContent = Math.round(sum / state.goals.length) + "% avg";
+      }
+    });
+
+    $("yearPrev").addEventListener("click", function () { viewYear--; renderYear(); });
+    $("yearNext").addEventListener("click", function () { viewYear++; renderYear(); });
+    $("heat").addEventListener("click", function (e) {
+      var c = e.target.closest ? e.target.closest("[data-heat]") : null;
+      if (c) {
+        switchDay(c.getAttribute("data-heat"));
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+      }
+    });
+
+    $("exportBtn").addEventListener("click", function () {
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "year-planner-backup-" + todayKey() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+        toast("Backup downloaded");
+      } catch (err) {
+        toast("Export failed on this browser");
+      }
+    });
+    $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+    $("importFile").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(String(reader.result));
+          if (!data || typeof data !== "object" || !data.days) throw new Error("bad file");
+          state = normalize(data);
+          save(); renderAll();
+          toast("Backup restored");
+        } catch (err) {
+          toast("Invalid backup file");
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
+  }
+
+  buildSwatches();
+  bindEvents();
+
+  // 2. NOW safely load from storage and render
+  state = load();
+  applyAccent(safeGet(ACCENT_KEY) || "orange");
+  renderAll();
+
+  window.__yearPlanner = {
+    getState: function () { return state; },
+    score: function (k) { return scoreParts(k || selected).score; }
+  };
+})();
+</script>
+</body>
+</html>
